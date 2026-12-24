@@ -2872,7 +2872,7 @@ DOMAIN-SUFFIX,aliassystems.com
 DOMAIN-SUFFIX,aliasvisualizationstudio.com
 DOMAIN-SUFFIX,aliaswavefront.com
 DOMAIN-SUFFIX,alibaba.com
-DOMAIN-SUFFIX,alibabacloud.com
+AND,((DOMAIN-SUFFIX,alibabacloud.com),(NOT,((DOMAIN,account-cn.alibabacloud.com))))
 DOMAIN-SUFFIX,alibabacloudsso.com
 DOMAIN-SUFFIX,alibabagroup.com
 DOMAIN-SUFFIX,alicloud.com
@@ -14393,7 +14393,7 @@ DOMAIN-SUFFIX,msftstatic.com
 DOMAIN-SUFFIX,msgamesresearch.com
 DOMAIN-SUFFIX,msgamestudios.com
 DOMAIN-SUFFIX,mshome.net
-DOMAIN-SUFFIX,msi.cn
+AND,((DOMAIN-SUFFIX,msi.cn),(NOT,((DOMAIN,www.msi.cn))))
 DOMAIN-SUFFIX,msi.com
 DOMAIN-SUFFIX,msidentity.com
 DOMAIN-SUFFIX,msinnovationchallenge.com

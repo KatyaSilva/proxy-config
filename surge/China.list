@@ -3,14 +3,35 @@
 # 全部规则均在本文件内。未命中的公网请求应使用 FINAL 代理。
 
 # 仅匹配指定主机
+DOMAIN,account-cn.alibabacloud.com
+DOMAIN,cbank.abchina.com.cn
 DOMAIN,cn.bing.com
 DOMAIN,cn.download.nvidia.com
 DOMAIN,coding.dashscope.aliyuncs.com
+DOMAIN,console-ram-signin.cn-hangzhou.log.aliyuncs.com
 DOMAIN,dashscope.aliyuncs.com
+DOMAIN,developer.taptap.cn
+DOMAIN,ebank.abchina.com.cn
+DOMAIN,ibank.abchina.com.cn
+DOMAIN,m.abchina.com.cn
+DOMAIN,perbank.abchina.com.cn
+DOMAIN,portal.partner.microsoftonline.cdnsvc.com
+DOMAIN,ubank.abchina.com.cn
+DOMAIN,www.abchina.com.cn
+DOMAIN,www.chinatelecom.com.cn
+DOMAIN,www.cpta.com.cn
+DOMAIN,www.hxb.com.cn
 DOMAIN,www.layuicdn.com
+DOMAIN,www.msi.cn
+DOMAIN,www.neea.cn
+DOMAIN,www.nmc.cn
+DOMAIN,www.nvidia.cn
 DOMAIN,www.sony.com.cn
 DOMAIN,www.taptap.cn
+DOMAIN,www.weather.com.cn
+DOMAIN,www.wjx.cn
 DOMAIN,zchat.z.ai
+DOMAIN,zg.cpta.com.cn
 
 # 匹配域名及其子域名
 DOMAIN-SUFFIX,00cdn.com
@@ -427,13 +448,14 @@ DOMAIN-SUFFIX,a-map.co
 DOMAIN-SUFFIX,a-map.link
 DOMAIN-SUFFIX,a-map.vip
 DOMAIN-SUFFIX,a9vg.com
+DOMAIN-SUFFIX,aadrm.cn
 DOMAIN-SUFFIX,aamgame.com
 DOMAIN-SUFFIX,aamgame.mobi
 DOMAIN-SUFFIX,aamgame.net
 DOMAIN-SUFFIX,aamsmart.com
 DOMAIN-SUFFIX,aardio.com
 DOMAIN-SUFFIX,abc-ca.com
-DOMAIN-SUFFIX,abchina.com
+AND,((DOMAIN-SUFFIX,abchina.com),(NOT,((DOMAIN,www.sg.abchina.com))))
 DOMAIN-SUFFIX,abdf002.com
 DOMAIN-SUFFIX,abhouses.com
 DOMAIN-SUFFIX,ac.cn
@@ -652,6 +674,16 @@ DOMAIN-SUFFIX,aocde.com
 DOMAIN-SUFFIX,aoshu.com
 DOMAIN-SUFFIX,aotrip.net
 DOMAIN-SUFFIX,aoyou.com
+DOMAIN-SUFFIX,ap-beijing-1.tencentcos.cn
+DOMAIN-SUFFIX,ap-beijing-fsi.tencentcos.cn
+DOMAIN-SUFFIX,ap-beijing.tencentcos.cn
+DOMAIN-SUFFIX,ap-chengdu.tencentcos.cn
+DOMAIN-SUFFIX,ap-chongqing.tencentcos.cn
+DOMAIN-SUFFIX,ap-guangzhou.tencentcos.cn
+DOMAIN-SUFFIX,ap-nanjing.tencentcos.cn
+DOMAIN-SUFFIX,ap-shanghai-fsi.tencentcos.cn
+DOMAIN-SUFFIX,ap-shanghai.tencentcos.cn
+DOMAIN-SUFFIX,ap-shenzhen-fsi.tencentcos.cn
 DOMAIN-SUFFIX,apaas-zone-test.com
 DOMAIN-SUFFIX,apabi.com
 DOMAIN-SUFFIX,apcdns.net
@@ -721,6 +753,7 @@ DOMAIN-SUFFIX,awemeugwave.com
 DOMAIN-SUFFIX,aweray.com
 DOMAIN-SUFFIX,awstme.top
 DOMAIN-SUFFIX,awtmt.com
+DOMAIN-SUFFIX,azure-mobile.cn
 DOMAIN-SUFFIX,azure.cn
 DOMAIN-SUFFIX,azz.net
 DOMAIN-SUFFIX,b23.tv
@@ -745,7 +778,7 @@ DOMAIN-SUFFIX,baidu.cn
 DOMAIN-SUFFIX,baidu.com
 DOMAIN-SUFFIX,baidu.com.cn
 DOMAIN-SUFFIX,baiduapp.com
-DOMAIN-SUFFIX,baidubce.com
+AND,((DOMAIN-SUFFIX,baidubce.com),(NOT,((OR,((DOMAIN,rds.hkg.baidubce.com),(DOMAIN,rds.sin.baidubce.com))))))
 DOMAIN-SUFFIX,baidubcr.com
 DOMAIN-SUFFIX,baiducontent.com
 DOMAIN-SUFFIX,baidupan.com
@@ -1329,6 +1362,7 @@ DOMAIN-SUFFIX,chinacache.com
 DOMAIN-SUFFIX,chinacache.net
 DOMAIN-SUFFIX,chinachugui.com
 DOMAIN-SUFFIX,chinaclear.cn
+DOMAIN-SUFFIX,chinacloud-mobile.cn
 DOMAIN-SUFFIX,chinacloudapi.cn
 DOMAIN-SUFFIX,chinacow.com
 DOMAIN-SUFFIX,chinadongchu.com
@@ -1525,7 +1559,7 @@ DOMAIN-SUFFIX,cma.cn
 DOMAIN-SUFFIX,cmb-leasing.com
 DOMAIN-SUFFIX,cmbc.com.cn
 DOMAIN-SUFFIX,cmbchina.biz
-DOMAIN-SUFFIX,cmbchina.com
+AND,((DOMAIN-SUFFIX,cmbchina.com),(NOT,((OR,((DOMAIN,hk.cmbchina.com),(DOMAIN,london.cmbchina.com),(DOMAIN,ny.cmbchina.com),(DOMAIN,sg.cmbchina.com),(DOMAIN,us.cmbchina.com))))))
 DOMAIN-SUFFIX,cmbimg.com
 DOMAIN-SUFFIX,cmbuat.com
 DOMAIN-SUFFIX,cmcm.com
@@ -4576,6 +4610,8 @@ DOMAIN-SUFFIX,qmai.com
 DOMAIN-SUFFIX,qmniu.com
 DOMAIN-SUFFIX,qnsdk.com
 DOMAIN-SUFFIX,qnssl.com
+DOMAIN-SUFFIX,qoder.cn
+DOMAIN-SUFFIX,qoder.com.cn
 DOMAIN-SUFFIX,qpmcn.com
 DOMAIN-SUFFIX,qq.cn.com
 DOMAIN-SUFFIX,qq.com
@@ -5627,7 +5663,7 @@ DOMAIN-SUFFIX,volcenginedns.com
 DOMAIN-SUFFIX,volcenginedns.net
 DOMAIN-SUFFIX,volcenginepaas.com
 DOMAIN-SUFFIX,volces-test.com
-DOMAIN-SUFFIX,volces.com
+AND,((DOMAIN-SUFFIX,volces.com),(NOT,((OR,((DOMAIN-SUFFIX,tos-ap-southeast-1.volces.com),(DOMAIN-SUFFIX,tos-ap-southeast-3.volces.com),(DOMAIN-SUFFIX,tos-cn-hongkong.volces.com),(DOMAIN-SUFFIX,tos-s3-ap-southeast-1.volces.com),(DOMAIN-SUFFIX,tos-s3-ap-southeast-3.volces.com),(DOMAIN-SUFFIX,tos-s3-cn-hongkong.volces.com))))))
 DOMAIN-SUFFIX,volcfake.com
 DOMAIN-SUFFIX,volcfcdn.com
 DOMAIN-SUFFIX,volcfcdnbyte.com
@@ -6545,7 +6581,7 @@ DOMAIN-SUFFIX,zzzmap.com
 # 同一主域下只直连大陆服务，排除境外入口
 AND,((DOMAIN-SUFFIX,alipay.com),(NOT,((DOMAIN-SUFFIX,global.alipay.com))))
 AND,((DOMAIN-SUFFIX,bilivideo.com),(NOT,((OR,((DOMAIN,upos-sz-mirroralibstar1.bilivideo.com),(DOMAIN,upos-sz-mirrorcosbstar1.bilivideo.com))))))
-AND,((DOMAIN-SUFFIX,ccb.com),(NOT,((DOMAIN-SUFFIX,ru.ccb.com))))
+AND,((DOMAIN-SUFFIX,ccb.com),(NOT,((DOMAIN-SUFFIX,ru.ccb.com))),(NOT,((OR,((DOMAIN,hk.ccb.com),(DOMAIN,www.asia.ccb.com))))))
 AND,((DOMAIN-SUFFIX,cdn20.com),(NOT,((DOMAIN,licdn.cn.cdn20.com))))
 AND,((DOMAIN-SUFFIX,chinamobile.com),(NOT,((DOMAIN-SUFFIX,hk.chinamobile.com))))
 AND,((DOMAIN-SUFFIX,mi.com),(NOT,((OR,((DOMAIN-SUFFIX,c.mi.com),(DOMAIN,de-ha.mqtt.io.mi.com),(DOMAIN,de.api.io.mi.com),(DOMAIN,de.ha.api.io.mi.com),(DOMAIN,i2-ha.mqtt.io.mi.com),(DOMAIN,i2.api.io.mi.com),(DOMAIN,i2.ha.api.io.mi.com),(DOMAIN,ru-ha.mqtt.io.mi.com),(DOMAIN,ru.api.io.mi.com),(DOMAIN,ru.ha.api.io.mi.com),(DOMAIN,sg-ha.mqtt.io.mi.com),(DOMAIN,sg.api.io.mi.com),(DOMAIN,sg.ha.api.io.mi.com),(DOMAIN,us-ha.mqtt.io.mi.com),(DOMAIN,us.api.io.mi.com),(DOMAIN,us.ha.api.io.mi.com))))))
