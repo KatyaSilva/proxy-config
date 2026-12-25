@@ -33,6 +33,8 @@ Surge 采用第一条命中的规则。为代理域名下的个别服务增加�
 | DNS 增强 | [DNS_Enhanced.sgmodule](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/DNS_Enhanced.sgmodule) |
 | [节点 IP 质量检测](Modules/Surge/IPQuality/README.md) | [IPQuality.sgmodule](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule) |
 
+Surge 的「各软件去广告合集」从本仓库加载[应用脚本](Modules/Surge/Scripts/Apps)。虎扑、小红书、微博、拼多多、京东、Soul 和淘宝的脚本以 2026-12-12 核对的可莉版本为基础，独立维护。拼多多保留原站的前端脚本，只过滤取件页的推广内容。
+
 ## Loon 插件
 
 | 插件 | 订阅地址 |

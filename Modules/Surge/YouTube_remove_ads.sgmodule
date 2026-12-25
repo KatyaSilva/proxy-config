@@ -7,7 +7,7 @@
 #!arguments=blockUpload:false,blockShorts:false,blockImmersive:false,captionLang:zh-Hans,debug:false
 #!arguments-desc=保留原 Loon 插件默认值。\nblockUpload：隐藏 YouTube 上传按钮，true / false。\nblockShorts：隐藏 YouTube Shorts 按钮，true / false。\nblockImmersive：隐藏 YouTube Music 选段按钮，true / false。\ncaptionLang：字幕及歌词翻译语言，zh-Hans / zh-Hant / ja / ko / en / off，off 为关闭翻译。\ndebug：调试日志，true / false。
 
-# 转换来源：https://kelee.one/Tool/Loon/Lpx/YouTube_remove_ads.lpx
+# 转换来源：https://hub.kelee.one/plugins/YouTube_remove_ads.lpx
 # 上游日期：2026-10-02 13:57:49；核对日期：2026-11-13。
 # 独立安装本模块即可，无需导入 Loon 插件或其他去广告合集。
 # 原插件引用的两份脚本已内置 Surge 适配；以下使用作者的公开源地址，避免 Loon UA 下载限制。
