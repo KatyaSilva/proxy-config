@@ -11,10 +11,13 @@ DOMAIN,developer.taptap.cn
 DOMAIN,ebank.abchina.com.cn
 DOMAIN,gtimg.wechatpay.cn
 DOMAIN,ibank.abchina.com.cn
+DOMAIN,imgcache.gtimg.cn
 DOMAIN,lf-cdn.trae.com.cn
 DOMAIN,m.abchina.com.cn
+DOMAIN,ocsp.digicert.cn
 DOMAIN,perbank.abchina.com.cn
 DOMAIN,portal.partner.microsoftonline.cdnsvc.com
+DOMAIN,qzonestyle.gtimg.cn
 DOMAIN,res.gcloudcache.com
 DOMAIN,res.wxqcloud.qq.com.cn
 DOMAIN,res8.wxqcloud.qq.com.cn
@@ -25,6 +28,7 @@ DOMAIN,www.abchina.com.cn
 DOMAIN,www.chinatelecom.com.cn
 DOMAIN,www.cpta.com.cn
 DOMAIN,www.hxb.com.cn
+DOMAIN,www.jetbrains.com.cn
 DOMAIN,www.layuicdn.com
 DOMAIN,www.msi.cn
 DOMAIN,www.neea.cn
@@ -457,7 +461,6 @@ DOMAIN-SUFFIX,psbc.com
 DOMAIN-SUFFIX,psbc.com.cn
 DOMAIN-SUFFIX,pstatp.com
 DOMAIN-SUFFIX,pubyun.com
-DOMAIN-SUFFIX,puui.qpic.cn
 DOMAIN-SUFFIX,qbox.me
 DOMAIN-SUFFIX,qcloudcdn.com
 DOMAIN-SUFFIX,qcloudimg.com
@@ -472,8 +475,10 @@ DOMAIN-SUFFIX,qiniudns.com
 DOMAIN-SUFFIX,qiniup.com
 DOMAIN-SUFFIX,qiyi.com
 DOMAIN-SUFFIX,qiyipic.com
+DOMAIN-SUFFIX,qlogo.cn
 DOMAIN-SUFFIX,qoder.cn
 DOMAIN-SUFFIX,qoder.com.cn
+DOMAIN-SUFFIX,qpic.cn
 DOMAIN-SUFFIX,qq.net
 DOMAIN-SUFFIX,qqmail.com
 DOMAIN-SUFFIX,qqmusic.com
@@ -488,6 +493,7 @@ DOMAIN-SUFFIX,qzone.com
 DOMAIN-SUFFIX,realme.com
 DOMAIN-SUFFIX,realmemobile.com
 DOMAIN-SUFFIX,rnote.com
+DOMAIN-SUFFIX,rsproxy.cn
 DOMAIN-SUFFIX,sandai.net
 DOMAIN-SUFFIX,sankuai.com
 DOMAIN-SUFFIX,segmentfault.com
@@ -520,9 +526,11 @@ DOMAIN-SUFFIX,steamchina.com
 DOMAIN-SUFFIX,suning.cn
 DOMAIN-SUFFIX,suning.com
 DOMAIN-SUFFIX,szse.cn
+DOMAIN-SUFFIX,t.cn
 DOMAIN-SUFFIX,taobao.cn
 DOMAIN-SUFFIX,taobaocdn.com
 DOMAIN-SUFFIX,taopiaopiao.com
+DOMAIN-SUFFIX,tbcdn.cn
 DOMAIN-SUFFIX,teambition.com
 DOMAIN-SUFFIX,tencent-cloud.cn
 DOMAIN-SUFFIX,tencent-cloud.com
