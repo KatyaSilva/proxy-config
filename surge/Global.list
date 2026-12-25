@@ -55,7 +55,6 @@ DOMAIN-SUFFIX,apple-dns.net
 DOMAIN-SUFFIX,apple-livephotoskit.com
 DOMAIN-SUFFIX,apple-mapkit.com
 DOMAIN-SUFFIX,apple-pay.com
-DOMAIN-SUFFIX,apple.com
 DOMAIN-SUFFIX,apple.news
 DOMAIN-SUFFIX,appleid.com
 DOMAIN-SUFFIX,applemusic.com
@@ -176,7 +175,6 @@ DOMAIN-SUFFIX,githubstatus.com
 DOMAIN-SUFFIX,githubusercontent.com
 DOMAIN-SUFFIX,gitlab.com
 DOMAIN-SUFFIX,gitlab.io
-DOMAIN-SUFFIX,globalsign.com
 DOMAIN-SUFFIX,go-mpulse.net
 DOMAIN-SUFFIX,godaddy.com
 DOMAIN-SUFFIX,gog.com
@@ -228,7 +226,6 @@ DOMAIN-SUFFIX,kernel.org
 DOMAIN-SUFFIX,kotlinlang.org
 DOMAIN-SUFFIX,kubernetes.io
 DOMAIN-SUFFIX,kwai.com
-DOMAIN-SUFFIX,larkoffice.com
 DOMAIN-SUFFIX,larkofficeimg.com
 DOMAIN-SUFFIX,larksuite.com
 DOMAIN-SUFFIX,larksuitecdn.com
@@ -255,7 +252,6 @@ DOMAIN-SUFFIX,me.com
 DOMAIN-SUFFIX,medium.com
 DOMAIN-SUFFIX,messenger.com
 DOMAIN-SUFFIX,meta.com
-DOMAIN-SUFFIX,microsoft.com
 DOMAIN-SUFFIX,microsoft.net
 DOMAIN-SUFFIX,microsoft365.com
 DOMAIN-SUFFIX,microsoftazuread-sso.com
@@ -264,7 +260,6 @@ DOMAIN-SUFFIX,microsoftonline-p.com
 DOMAIN-SUFFIX,microsoftonline.com
 DOMAIN-SUFFIX,microsoftstore.com
 DOMAIN-SUFFIX,minecraft.net
-DOMAIN-SUFFIX,miniso.com
 DOMAIN-SUFFIX,mongodb.com
 DOMAIN-SUFFIX,mozilla.com
 DOMAIN-SUFFIX,mozilla.net
@@ -490,7 +485,6 @@ DOMAIN-SUFFIX,wiktionary.org
 DOMAIN-SUFFIX,windows.com
 DOMAIN-SUFFIX,windows.net
 DOMAIN-SUFFIX,windowsazure.com
-DOMAIN-SUFFIX,windowsupdate.com
 DOMAIN-SUFFIX,wireguard.com
 DOMAIN-SUFFIX,wise.com
 DOMAIN-SUFFIX,wordpress.com
@@ -706,7 +700,13 @@ DOMAIN-SUFFIX,ytimg.net
 # 按服务排除例外，保留同一主域下其他主机的分流
 AND,((DOMAIN-SUFFIX,alibabacloud.com),(NOT,((DOMAIN,account-cn.alibabacloud.com))))
 AND,((DOMAIN-SUFFIX,apple.cn),(NOT,((OR,((DOMAIN,apple.cn),(DOMAIN,www.apple.cn))))))
+AND,((DOMAIN-SUFFIX,apple.com),(NOT,((OR,((DOMAIN,captive.apple.com),(DOMAIN,lcdn-locator.apple.com))))))
+AND,((DOMAIN-SUFFIX,globalsign.com),(NOT,((OR,((DOMAIN,ocsp.globalsign.com),(DOMAIN,ocsp2.globalsign.com))))))
+AND,((DOMAIN-SUFFIX,larkoffice.com),(NOT,((DOMAIN,www.larkoffice.com))))
+AND,((DOMAIN-SUFFIX,microsoft.com),(NOT,((OR,((DOMAIN-SUFFIX,dl.delivery.mp.microsoft.com),(DOMAIN,download.microsoft.com),(DOMAIN,download.visualstudio.microsoft.com),(DOMAIN,officecdn.microsoft.com),(DOMAIN,vscode.download.prss.microsoft.com))))))
+AND,((DOMAIN-SUFFIX,miniso.com),(NOT,((DOMAIN,www.miniso.com))))
 AND,((DOMAIN-SUFFIX,msi.cn),(NOT,((DOMAIN,www.msi.cn))))
+AND,((DOMAIN-SUFFIX,windowsupdate.com),(NOT,((DOMAIN-SUFFIX,download.windowsupdate.com))))
 
 # 美国券商 · 盈透证券（IBKR）
 DOMAIN-SUFFIX,ibkr-web.com
