@@ -34,7 +34,6 @@ DOMAIN-SUFFIX,akamaiedge.net
 DOMAIN-SUFFIX,akamaihd.net
 DOMAIN-SUFFIX,akamaitechnologies.com
 DOMAIN-SUFFIX,akamaized.net
-DOMAIN-SUFFIX,alibaba.com
 DOMAIN-SUFFIX,alibabacloudsso.com
 DOMAIN-SUFFIX,aliexpress.com
 DOMAIN-SUFFIX,alipayhk.com
@@ -333,7 +332,6 @@ DOMAIN-SUFFIX,pinimg.com
 DOMAIN-SUFFIX,playstation.com
 DOMAIN-SUFFIX,playstation.net
 DOMAIN-SUFFIX,pnpm.io
-DOMAIN-SUFFIX,poizon.com
 DOMAIN-SUFFIX,postgresql.org
 DOMAIN-SUFFIX,postman.com
 DOMAIN-SUFFIX,powershellgallery.com
