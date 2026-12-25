@@ -2,181 +2,214 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
+const { gzipSync } = require('node:zlib');
 const { spawnSync } = require('node:child_process');
 
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'Bilibili_remove_ads.sgmodule'), 'utf8');
-const defaults = Object.fromEntries(source.match(/^#!arguments=(.+)$/m)[1].split(',').map(pair => pair.split(':')));
 const grpc = 'https://grpc.biliapi.net/bilibili.';
-const progress = grpc + 'app.viewunite.v1.View/ViewProgress';
-const view = grpc + 'app.viewunite.v1.View/View';
+const app = 'https://app.bilibili.com/';
+const live = 'https://api.live.bilibili.com/xlive/';
+const api = 'https://api.bilibili.com/';
 const regex = pattern => new RegExp(pattern.replace(/^\(\?i\)/, ''), 'i');
+const maps = source.split('[Map Local]\n')[1].split('\n[')[0].split('\n').filter(s => s && !s.startsWith('#'));
+const jq = [...source.matchAll(/^http-response-jq (\S+) '(.*)'$/gm)];
+const scripts = source.split('\n').filter(line => line.includes(' = type=http-'));
+const matching = url => [
+  ...maps.filter(s => regex(s.split(' ')[0]).test(url)),
+  ...jq.filter(([, pattern]) => regex(pattern).test(url)),
+  ...scripts.filter(s => regex(s.match(/pattern=([^,]+)/)[1]).test(url)),
+];
 
-function expand(overrides = {}) {
-  const values = { ...defaults, ...overrides };
-  return source.replace(/\{\{\{(\w+)\}\}\}/g, (_, key) => {
-    assert.ok(Object.hasOwn(values, key), key);
-    return values[key];
-  });
-}
-
-function scripts(overrides) {
-  const config = expand(overrides);
-  const active = config.split('\n').filter(line => !line.startsWith('#') && line.includes(' = type=http-'));
-  return (phase, url) => {
-    const matches = active.filter(line => line.includes('type=http-' + phase + ',') &&
-      regex(line.match(/pattern=([^,]+)/)[1]).test(url));
-    assert.ok(matches.length <= 1, 'Conflicting scripts for ' + url);
-    if (!matches.length) return undefined;
-    return JSON.parse(matches[0].match(/argument="(.*)"$/)[1]);
-  };
-}
-
-function rewrite(url, inputs, overrides) {
-  const rules = [...expand(overrides).matchAll(/^http-response-jq (\S+) '(.*)'$/gm)]
-    .filter(([, pattern]) => regex(pattern).test(url));
+function rewrite(url, input, expected) {
+  const rules = jq.filter(([, pattern]) => regex(pattern).test(url));
   assert.equal(rules.length, 1, url);
+  assert.equal(matching(url).length, 1);
+  const unchanged = [{ code: -101, data: input.data }, null, {}, { data: null }, { data: 5 },
+    { data: { items: {}, modules: 1, card_list: 'changed' } }];
   const result = spawnSync('jq', ['-c', 'map(' + rules[0][2] + ')'], {
-    input: JSON.stringify(inputs), encoding: 'utf8', timeout: 5000,
+    input: JSON.stringify([input, ...unchanged]), encoding: 'utf8', timeout: 5000,
   });
   assert.equal(result.status, 0, result.error?.message || result.stderr);
-  return JSON.parse(result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout), [expected, ...unchanged]);
 }
 
-test('Trending defaults to blocked on app.bilibili.com and can be disabled independently', () => {
-  function mapped(url, overrides) {
-    const section = expand(overrides).split('[Map Local]\n')[1].split('\n[')[0];
-    return section.split('\n').filter(line => line && !line.startsWith('#') &&
-      regex(line.split(' ')[0]).test(url));
+test('Only ad responses are handled, with no traffic routing, CDN, request or skip controls', () => {
+  assert.doesNotMatch(source, /#!arguments|\{\{\{|\[Rule\]|type=http-request|sponsorblock|bsb|skipSegments|空降助手|cdn|bilivideo|optimizeRequest|blockTrending|showCreatorHub|displayUpList/i);
+  assert.equal(scripts.length, 1);
+  assert.match(scripts[0], /type=http-response, .*script-path=https:\/\/raw\.githubusercontent\.com\/KatyaSilva\/proxy-config\/main\/Modules\/Surge\/Scripts\/Apps\/Bilibili\.js,/);
+  assert.match(scripts[0], /binary-body-mode=true/);
+  assert.match(scripts[0], /engine=webview/);
+  assert.match(source, /^h2 = true$/m);
+});
+
+test('Original UI, playback, comments transport, paid notices and tracker settings are left to Bilibili', () => {
+  const endpoints = [
+    'app.playurl.v1.PlayURL/PlayView', 'app.playerunite.v1.Player/PlayViewUnite',
+    'app.viewunite.v1.View/ViewProgress', 'app.view.v1.View/ViewProgress', 'app.view.v1.View/TFInfo',
+    'app.interface.v1.Search/DefaultWords', 'app.interface.v1.Teenagers/ModeStatus',
+    'community.service.dm.v1.DM/DmView', 'community.service.dm.v1.DM/DmSegMobile',
+    'app.interface.v1.History/CursorV2', 'app.dynamic.v2.Dynamic/DynAllPersonal',
+    'app.dynamic.v2.Dynamic/DynVideo', 'app.dynamic.v2.Dynamic/DynVideoPersonal',
+  ];
+  for (const url of [
+    ...endpoints.flatMap(s => [grpc + s, app + 'bilibili.' + s]),
+    ...['v2/search/square', 'v2/account/mine', 'v2/account/mine/ipad', 'v2/account/myinfo',
+      'resource/show/skin', 'resource/show/tab/v2', 'resource/top/activity', 'resource/patch/tab/v2']
+      .map(s => app + 'x/' + s + '?build=1'),
+    api + 'pgc/view/v2/app/season?a=1', api + 'x/pd-proxy/tracker?a=1',
+    live + 'app-room/v1/index/getInfoByUser?a=1', live + 'open-interface/v2/tracker/conf?a=1',
+    live + 'e-commerce-interface/v1/ecommerce-user/get_shopping_info?a=1',
+  ]) assert.equal(matching(url).length, 0, url);
+});
+
+test('Splash and promotional material endpoints return local responses without affecting other fields', () => {
+  for (const url of [app + 'x/v2/splash/list', api + 'pgc/activity/deliver/material/receive',
+    api + 'x/vip/ads/materials', app + 'x/vip/ads/materials',
+    'https://line3-h5-mobile-api.biligame.com/game/live/large_card_material']) {
+    assert.equal(matching(url + '?a=1').length, 1);
+    const rule = matching(url + '?a=1')[0];
+    assert.doesNotThrow(() => JSON.parse(rule.match(/ data="(.*)" status-code=/)[1]));
+    assert.equal(matching(url + 'Extra?a=1').length, 0);
   }
-  const url = 'https://app.bilibili.com/x/v2/search/square?build=1';
-  assert.match(mapped(url)[0], /"code":-404/);
-  assert.deepEqual(mapped(url.replace('app.', 'api.')), []);
-  assert.deepEqual(mapped(url, { blockTrending: '#' }), []);
-  for (const path of ['resource/top/activity', 'vip/ads/materials']) {
-    assert.equal(mapped('https://api.bilibili.com/x/' + path + '?a=1', { blockTrending: '#' }).length, 1);
+  for (const endpoint of ['show', 'event/list2']) {
+    rewrite(app + 'x/v2/splash/' + endpoint + '?a=1',
+      { data: { show: [1], event_list: [2], flags: 3 } }, { data: { show: [], event_list: [], flags: 3 } });
   }
 });
 
-test('Only the gRPC host uses the optimized request, both hosts keep response filtering', () => {
-  const lookup = scripts();
-  for (const url of [view, grpc + 'main.community.reply.v1.Reply/MainList']) {
-    const appUrl = url.replace('grpc.biliapi.net', 'app.bilibili.com');
-    assert.equal(lookup('request', url).purifyComment, true);
-    assert.equal(lookup('request', appUrl), undefined);
-    assert.equal(lookup('response', url).purifyComment, true);
-    assert.equal(lookup('response', appUrl).purifyComment, true);
-  }
-  assert.equal(scripts({ optimizeRequest: '#' })('request', view), undefined);
-});
-
-test('The device-aware tab script runs even without CDN optimization and replaces the fixed layout', () => {
-  const url = 'https://app.bilibili.com/x/resource/show/tab/v2?s_locale=zh-Hans_CN';
-  for (const optimizeCdn of ['on', '#']) {
-    const lines = expand({ optimizeCdn }).split('\n').filter(line => !line.startsWith('#'));
-    const hits = lines.filter(line => line.includes('type=http-response,') &&
-      regex(line.match(/pattern=([^,]+)/)[1]).test(url));
-    assert.equal(hits.length, 1);
-    assert.match(hits[0], /\/dist\/bilibili\.json\.js,/);
-    assert.match(hits[0], /requires-body=true/);
-    assert.ok(!lines.some(line => line.startsWith('http-response-jq ') && regex(line.split(' ')[1]).test(url)));
+test('Feeds drop only ad cards and retain ordinary stories, links, courses, live streams and unknown types', () => {
+  const organic = [{ card_goto: 'av', uri: 'https://original.test/video', image_infos: [1], game_info: {},
+    course_info: {}, story_cart_icon: 1, free_flow_toast: 1 }, { card_goto: 'live' }, { banner_item: [1] },
+    { card_goto: 'address' }, {}, null, 7];
+  const ads = [{ ad_info: { id: 1 } }, { card_goto: 'ad_av' }, { card_goto: 'vertical_ad_picture' },
+    { card_goto: 'vertical_ad_live' }, { card_goto: 'vertical_ad_av' }];
+  for (const suffix of ['', '/story']) {
+    rewrite(app + 'x/v2/feed/index' + suffix + '?a=1',
+      { data: { items: [...ads, ...organic] } }, { data: { items: organic } });
   }
 });
 
-test('Creator hub can be shown without overwriting active membership or duplicating a section', () => {
-  const url = 'https://app.bilibili.com/x/v2/account/mine?build=1';
-  const vip = { status: 1, type: 1, due_date: 1700000000000, label: { text: '原有会员' } };
-  const hub = { title: '创作中心', items: [{ id: 171, uri: 'bilibili://uper/homevc' }], extra: 42 };
-  assert.equal(scripts()('response', url), undefined);
-  for (const overrides of [{}, { showCreatorHub: 'true' }, { showCreatorHub: 'false' }]) {
-    const input = [[], [hub], [7, null, { items: 'changed' }, hub, hub]]
-      .map(sections_v2 => ({ data: { vip, vip_type: 1, sections_v2 } }));
-    const pages = rewrite(url, input, overrides);
-    assert.equal(pages.length, input.length);
-    for (const [index, { data }] of pages.entries()) {
-      assert.deepEqual(data.vip, vip);
-      assert.equal(data.vip_type, 1);
-      assert.equal(data.sections_v2.filter(s => s.items.some(item => item.id === 171)).length,
-        overrides.showCreatorHub === 'true' ? 1 : 0);
-      if (index > 0 && overrides.showCreatorHub === 'true') assert.deepEqual(data.sections_v2[1], hub);
-      assert.equal(data.sections_v2[0].items[0].id, 396);
-    }
-  }
-});
-
-test('Login errors and missing account data are returned intact', () => {
-  const inputs = [{ code: -101, data: null }, { code: -1, data: { sections_v2: [] } },
-    {}, { data: [] }, { data: { vip: 'unknown' } }];
-  for (const path of ['mine', 'mine/ipad', 'myinfo']) {
-    const url = 'https://app.bilibili.com/x/v2/account/' + path + '?build=1';
-    assert.deepEqual(rewrite(url, inputs), inputs);
-  }
-});
-
-test('The module exposes no SponsorBlock settings, service URLs or airborne request rules', () => {
-  assert.doesNotMatch(source, /sponsorBlock|bsbHost|bsbPolicy|bsb\.prts\.cc|bsbsb\.top|skipSegments|_airborne|空降助手/i);
-  assert.equal(scripts()('response', view).cdnHost, 'upos-sz-mirrorcos.bilivideo.com');
-});
-
-test('Progress and danmaku requests stay untouched even with old settings', () => {
-  for (const lookup of [scripts(), scripts({ sponsorBlock: 'on', sponsorBlockHost: 'example.org',
-    sponsorBlockPolicy: 'DIRECT', optimizeRequest: '#' })]) {
-    for (const host of ['grpc.biliapi.net', 'app.bilibili.com']) {
-      const root = 'https://' + host + '/bilibili.';
-      for (const path of ['app.viewunite.v1.View/ViewProgress', 'app.view.v1.View/ViewProgress']) {
-        assert.equal(lookup('request', root + path), undefined);
-        assert.equal(lookup('response', root + path).bsb, false);
-      }
-      for (const phase of ['request', 'response']) {
-        assert.equal(lookup(phase, root + 'community.service.dm.v1.DM/DmSegMobile'), undefined);
-      }
-      assert.ok(lookup('response', root + 'community.service.dm.v1.DM/DmView'));
-    }
-  }
-});
-
-test('All shared protobuf handlers explicitly override the upstream on-by-default switch', () => {
-  const config = expand();
-  const lines = config.split('\n').filter(line => line.includes('/bilibili.protobuf.'));
-  assert.ok(lines.some(line => line.includes('type=http-request')));
-  assert.ok(lines.some(line => line.includes('type=http-response')));
-  for (const line of lines) {
-    assert.equal(JSON.parse(line.match(/argument="(.*)"$/)[1]).bsb, false);
-  }
-});
-
-test('CDN settings reach playback, feeds, dynamic pages and history without overlapping scripts', () => {
-  const cdnHost = 'cdn.example.org';
-  const enabled = scripts({ cdnHost });
-  const disabled = scripts({ optimizeCdn: '#' });
-  assert.equal(disabled('request', view).optimizeCdn, '#');
-  assert.equal(disabled('response', view).optimizeCdn, '#');
-  assert.equal(disabled('response', progress).bsb, false);
-  assert.equal(disabled('request', progress), undefined);
-  for (const args of [enabled('request', view), enabled('response', view),
-    enabled('response', grpc + 'app.playerunite.v1.Player/PlayViewUnite'),
-    enabled('response', grpc + 'app.dynamic.v2.Dynamic/DynAll')]) {
-    assert.equal(args.optimizeCdn, 'on');
-    assert.equal(args.cdnHost, cdnHost);
-  }
-  for (const url of ['https://app.bilibili.com/x/v2/feed/index?a=1',
-    'https://app.bilibili.com/x/v2/feed/index/story?a=1', grpc + 'app.interface.v1.History/CursorV2',
-    ...['AllPersonal', 'Video', 'VideoPersonal'].map(suffix => grpc + 'app.dynamic.v2.Dynamic/Dyn' + suffix)]) {
-    assert.equal(disabled('response', url), undefined);
-    assert.equal(enabled('response', url).cdnHost, cdnHost);
-  }
-  assert.equal(enabled('response', grpc + 'app.dynamic.v2.Dynamic/DynVideoExtra'), undefined);
-  assert.equal(enabled('response', grpc + 'app.interface.v1.History/CursorV2/extra'), undefined);
-});
-
-test('Channel and iPad pages drop paid prompts and ad banners while retaining ordinary items', () => {
-  const banner = { type: 'BANNER', module_data: { items: [{ url: 'bilibili://video/1' }, {}, null] } };
+test('Channel and iPad pages keep paid prompts and organic banners', () => {
+  const items = [{ url: 'bilibili://video/1' }, {}, null];
   const promo = { url: 'https://www.bilibili.com/blackboard/era/example.html' };
-  const keep = [{ type: 'NORMAL' }, { type: 'BANNER' }, null, { type: 'TIP_OTHER' }];
-  const body = { data: { modules: [{ type: 'TIP' }, ...keep, { type: 'TIP_V2' },
-    { type: 'BANNER', module_data: { items: [promo, ...banner.module_data.items] } }] } };
+  const keep = [{ type: 'NORMAL' }, { type: 'BANNER' }, null, { type: 'TIP' }, { type: 'TIP_V2' }];
+  const page = entries => ({ data: { modules: [...keep, { type: 'BANNER', module_data: { items: entries } }] } });
   for (const endpoint of ['pgc/page/channel', 'ogv/page/v2/bangumi', 'ogv/page/v2/cinema']) {
-    const inputs = [body, {}, { data: null }, { data: { modules: {} } }];
-    const pages = rewrite('https://api.bilibili.com/' + endpoint + '?a=1', inputs);
-    assert.deepEqual(pages, [{ data: { modules: [...keep, banner] } }, ...inputs.slice(1)]);
+    rewrite(api + endpoint + '?a=1', page([promo, ...items]), page(items));
+  }
+});
+
+test('Live ad filtering leaves reservations, tabs, shopping and room controls intact', () => {
+  const normal = [{ card_type: 'live' }, {}, null];
+  rewrite(live + 'app-interface/v2/index/feed?a=1',
+    { data: { card_list: [{ card_type: 'banner_v2' }, ...normal, { card_type: 'activity_card_v1' }] } },
+    { data: { card_list: normal } });
+  const keep = { show_reserve_status: true, shopping_info: { is_show: 1 }, function_card: 1, new_tab_info: 2 };
+  rewrite(live + 'app-room/v1/index/getInfoByRoom?a=1',
+    { data: { ...keep, activity_banner_info: { ad: 1 }, big_card_info: { ad: 2 } } }, { data: keep });
+});
+
+const filter = new vm.Script(fs.readFileSync(path.join(__dirname, '../Apps/Bilibili.js'), 'utf8'));
+const join = (...parts) => Buffer.concat(parts);
+function number(value) {
+  const bytes = [];
+  while (value >= 128) {
+    bytes.push(128 | (value & 127));
+    value >>>= 7;
+  }
+  return Buffer.from([...bytes, value]);
+}
+const scalar = (id, value) => join(number(id * 8), number(value));
+function field(id, ...parts) {
+  const bytes = join(...parts.map(part => Buffer.from(part)));
+  return join(number(id * 8 + 2), number(bytes.length), bytes);
+}
+function frame(message, gzip = false) {
+  const data = gzip ? gzipSync(message) : message;
+  const header = Buffer.alloc(5);
+  header[0] = Number(gzip);
+  header.writeUInt32BE(data.length, 1);
+  return join(header, data);
+}
+
+async function check(method, input, expected, status = 200) {
+  const url = grpc + method;
+  assert.deepEqual(matching(url), scripts);
+  assert.deepEqual(matching(app + 'bilibili.' + method), scripts);
+  const calls = [];
+  const original = Buffer.from(input);
+  await filter.runInNewContext({
+    $request: { url }, $response: { status, body: input }, $done: result => calls.push(result),
+    TextDecoder, DecompressionStream, ReadableStream, Uint8Array, ArrayBuffer, DataView,
+  }, { timeout: 1000 });
+  assert.deepEqual(input, original);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(Object.keys(calls[0]), expected ? ['body'] : []);
+  if (expected) assert.deepEqual(Buffer.from(calls[0].body), frame(expected));
+}
+
+test('View and related feeds retain native links, payments, user controls and unknown protobuf fields', async () => {
+  const opaque = Buffer.from([0x09, 1, 2, 3, 4, 5, 6, 7, 8, 0x15, 1, 2, 3, 4, 0x18, 0xff, 0xff, 1]);
+  const normal = join(field(1, scalar(1, 6), field(12, field(4, 'https://video.test/a'), field(6, 'id'))),
+    field(1, scalar(1, 11)), field(1, scalar(1, 4)), field(1, scalar(1, 1), field(11, '')));
+  const ads = join(field(1, scalar(1, 5)), field(1, scalar(1, 1), field(11, 'ad')));
+  const module = cards => join(scalar(1, 28), field(22, cards));
+  const intro = cards => field(5, field(1, scalar(1, 1), field(2, field(2, scalar(1, 29)), field(2, module(cards)))));
+  const keep = join(opaque, field(3, field(7, 'support')), field(300, 'x'.repeat(160)));
+  const all = join(ads, normal);
+  const method = 'app.viewunite.v1.View/';
+  for (const gzip of [false, true]) {
+    await check(method + 'View', frame(join(keep, field(7, 'ad'), intro(all)), gzip), join(keep, intro(normal)));
+    await check(method + 'View', frame(join(keep, intro(normal)), gzip));
+    await check(method + 'RelatesFeed', frame(all, gzip), normal);
+    await check(method + 'AIRelateAsync', frame(join(field(1, 'ad'), field(2, field(1, module(all)))), gzip),
+      field(2, field(1, module(normal))));
+  }
+});
+
+test('iPad keeps regular recommendations and labels while removing commercial fields', async () => {
+  const normal = field(9, 'https://media.test/' + 'x'.repeat(140));
+  const keep = join(field(4, field(9, 'support')), field(10, normal), field(23, 'label'), field(50, 'other'));
+  const ads = join(field(10, field(28, 'ad')), field(30, 'ad'), field(31, 'config'), field(41, 'ipad'));
+  await check('app.view.v1.View/View', frame(join(ads, keep)), keep);
+  await check('app.view.v1.View/RelatesFeed', frame(join(field(1, field(28, 'ad')), field(1, normal))), field(1, normal));
+});
+
+test('Comments keep regular pinned messages, polls and brand mentions while dropping explicit ad links', async () => {
+  const pinned = text => field(14, field(12, field(1, text)));
+  const normal = join(pinned('淘宝和京东的区别'), pinned('https://b23.tv/cmUser'), field(27, 'other'),
+    field(28, scalar(1, 5)), field(28, scalar(1, 6)), field(3, 'https://b23.tv/cm/test'));
+  const ads = join(field(11, 'ad'), pinned('点击 https://b23.tv/cm/123'),
+    field(14, field(12, field(5, field(1, 'https://b23.tv/mall/123')))), field(28, scalar(1, 3)));
+  await check('main.community.reply.v1.Reply/MainList', frame(join(ads, normal), true), normal);
+});
+
+test('Dynamics keep UP list, topics, live recommendations and native media URLs', async () => {
+  const keep = join(field(1, scalar(1, 18)), field(1, scalar(1, 2), field(4, field(15, 'https://media.test'))));
+  const layout = join(field(2, scalar(4, 0)), field(3, 'topics'));
+  await check('app.dynamic.v2.Dynamic/DynAll',
+    frame(join(field(1, keep, field(1, scalar(1, 15))), layout)), join(field(1, keep), layout));
+});
+
+test('Popular and search preserve organic topics, URLs and non-ad types', async () => {
+  const cover = base => field(1, field(1, field(1, base)));
+  const normal = join(cover(field(7, 'https://media.test/')), field(1, field(10, 'other')), field(1, field(12, 'topic')));
+  await check('app.show.v1.Popular/Index',
+    frame(join(field(1, field(11, 'ad')), normal, cover(field(12, 'ad')))), normal);
+  const item = kind => field(4, field(1, 'https://video.test'), field(4, kind));
+  const organic = join(item('video'), item('user_address'));
+  await check('polymer.app.search.v1.Search/SearchAll', frame(join(item('video_ad_card'), organic, item('shop_ad'))), organic);
+});
+
+test('Errors, bad sizes, unknown frames, invalid gzip and oversized content pass through unchanged', async () => {
+  const method = 'app.viewunite.v1.View/View';
+  const ad = frame(field(7, 'ad'));
+  await check(method, ad, undefined, 503);
+  for (const malformed of [Buffer.alloc(0), Buffer.from([1, 0]), join(ad, ad), ad.subarray(0, ad.length - 1),
+    frame(Buffer.from([0x3a, 0xff])), frame(Buffer.from([0x3a, 9, 1])), frame(Buffer.from([0, 1])),
+    frame(Buffer.from([0x39, 1])), frame(Buffer.from([0x0f, 0])), join(Buffer.from([2]), ad.subarray(1)),
+    join(Buffer.from([1]), ad.subarray(1)), frame(join(field(7, 'ad'), field(2, Buffer.alloc(4194304))), true)]) {
+    await check(method, malformed);
   }
 });
