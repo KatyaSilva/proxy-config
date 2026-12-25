@@ -88,5 +88,4 @@ rules:
 | [YouTube 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YouTube_remove_ads.sgmodule) | 适用于 YouTube 和 YouTube Music，支持字幕及歌词翻译。 |
 | [可莉广告过滤器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Remove_ads_by_keli.sgmodule) | 补充拦截广告域名、开屏广告和推广接口。 |
 | [HTTPDNS 拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Block_HTTPDNS.sgmodule) | 拦截常见的 HTTPDNS 请求，让 Surge 处理域名解析。 |
-| [DNS 增强](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/DNS_Enhanced.sgmodule) | 按域名指定 DNS 服务器。 |
 | [节点 IP 质量检测](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule) | 检测节点或策略组的出口 IP、风险与流媒体解锁情况。[使用说明](Modules/Surge/IPQuality/README.md) |
