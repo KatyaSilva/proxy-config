@@ -47,16 +47,14 @@ test('Coolapk filters preserve missing or changed response schemas', () => {
   }
 });
 
-test('Zhihu answer rewrites match only Zhihu hosts', () => {
-  const rules = rewrites.filter(({ pattern }) => pattern.includes('(api|page-info)'));
-  assert.equal(rules.length, 2);
-  for (const { pattern } of rules) {
-    const regex = new RegExp(pattern.replace(/^\(\?i\)/, ''), 'i');
-    for (const host of ['api.zhihu.com', 'page-info.zhihu.com']) {
-      assert.equal(regex.test(`https://${host}/answers/v1/123`), true);
-    }
-    for (const host of ['api.com', 'page-info.com', 'api.zhihu.com.example.org']) {
-      assert.equal(regex.test(`https://${host}/answers/v1/123`), false);
-    }
+test('Zhihu v2 answer script matches only supported Zhihu hosts', () => {
+  const line = moduleText.split('\n').find(l => l.startsWith('知乎内容净化 = '));
+  const regex = new RegExp(line.match(/pattern=([^,]+)/)[1]);
+  for (const host of ['api.zhihu.com', 'page-info.zhihu.com']) {
+    assert.ok(regex.test('https://' + host + '/answers/v2/123'));
   }
+  for (const host of ['api.com', 'page-info.com', 'api.zhihu.com.example.org']) {
+    assert.ok(!regex.test('https://' + host + '/answers/v2/123'));
+  }
+  assert.ok(!rewrites.some(({pattern}) => pattern.includes('zhihu')));
 });

@@ -14,7 +14,7 @@ const code = 'const b = $response.body; $done({body:b});';
 const plugin = ref => '#!name=虎扑去广告\n#!date=2026-10-02\n[Script]\nresponse if true then script("' + ref + '")';
 const app = { id: 'HUPU', name: '虎扑去广告' };
 
-test('the baseline covers every hosted Apps script targeted by the collection', () => {
+test('the KeLee baseline covers each KeLee adapter still used by the collection', () => {
   const root = path.join(__dirname, '../..');
   const collection = fs.readFileSync(path.join(root, 'App_remove_ads.sgmodule'), 'utf8');
   const files = new Set([...collection.matchAll(/script-path=[^,\s]+\/Scripts\/Apps\/(\w+_remove_ads\.js)/g)]

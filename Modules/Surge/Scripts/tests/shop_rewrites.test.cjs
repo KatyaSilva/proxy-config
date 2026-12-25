@@ -43,34 +43,19 @@ test('Yonghui image rule follows changing sizes without blocking product images'
   assert.ok(!pattern.test(root.replace('.com/', '.com.example/') + '2-img_fp_full_screen-test.gif'));
 });
 
-test('Sam clears splash preloads and ad groups without dropping surrounding data', () => {
-  const wrap = data => ({ success: true, code: 'OK', data, other: 1 });
-  const preload = wrap({ screenPromotionList: [{ id: 1 }], cacheImageUrl: ['ad.gif'], extra: 4 });
-  assert.deepEqual(rewrite(promo + 'get_valid_list', preload),
-    [wrap({ screenPromotionList: [], cacheImageUrl: [], extra: 4 })]);
-  assert.deepEqual(rewrite(promo + 'get?test=1', wrap({ isPromotion: true, extra: 1 })),
-    [wrap({ isPromotion: false, extra: 1 })]);
-  assert.deepEqual(rewrite(groups + 'queryAdgroup', wrap({ adgroupDataList: [1], other: 3 })),
-    [wrap({ adgroupDataList: [], other: 3 })]);
-  assert.deepEqual(rewrite(groups + 'queryNonmemberAd', wrap({ id: 1 })), [wrap(null)]);
-});
-
-test('Shopping rewrites preserve errors and unexpected response shapes', () => {
+test('Yonghui rewrites preserve errors and unexpected response shapes', () => {
   const error = { success: false, data: { adSpaceCode: 'img_fp_full_screen', adDatas: [1],
     screenPromotionList: [1], cacheImageUrl: ['a'], adgroupDataList: [1], isPromotion: true } };
   const inputs = [null, [], 1, {}, error,
     { success: true, data: null }, { success: true, data: 'changed' }];
-  for (const url of [yh, promo + 'get', promo + 'get_valid_list', groups + 'queryAdgroup', groups + 'queryNonmemberAd']) {
-    assert.deepEqual(rewrite(url, ...inputs), inputs);
-  }
+  assert.deepEqual(rewrite(yh, ...inputs), inputs);
   const future = { success: true, data: { adSpaceCode: 'img_fp_full_screen', adDatas: {},
     screenPromotionList: 'unknown', cacheImageUrl: ['keep'], adgroupDataList: 2, isPromotion: 'unknown' } };
-  for (const url of [yh, promo + 'get', promo + 'get_valid_list', groups + 'queryAdgroup']) {
-    assert.deepEqual(rewrite(url, future), [future]);
-  }
+  assert.deepEqual(rewrite(yh, future), [future]);
 });
 
-test('Sam shopping features and similarly named routes stay outside the filters', () => {
+test('Sam and Yonghui use distinct hosts without stale Sam jq rewrites', () => {
+  assert.doesNotMatch(source, /^http-response-jq .*walmartmobile/m);
   const untouched = ['configuration/personCenterEntrance/query', 'trade/order/getOftenBuyGoods',
     'goods-portal/spu/searchRecommendPool', 'configuration/appVersionUpdate/getAppVersionUpdateInfo',
     'configuration/portal/beUpdate', 'channel/portal/AdgroupData/queryUserActivityTask',
