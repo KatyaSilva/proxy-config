@@ -3,7 +3,7 @@
   let root;
   try { root = JSON.parse($response.body); } catch (_) { return $done({}); }
   const data = root?.data;
-  if (!data || root.error || root.success === false || (root.code != null && Number(root.code) < 0)) return $done({});
+  if (!data || root.error || root.success === false || (root.code != null && ![0, 200].includes(Number(root.code)))) return $done({});
   const path = $request.url.split('?')[0];
   let changed = false;
   const list = value => Array.isArray(value) ? value : [];
@@ -35,12 +35,59 @@
     }
   }
   function restore(type, id, obj, key) {
-    if (!id || !obj?.[key] || obj.disable === true) return;
+    if (!id || !obj) return;
     const match = recent.find(row => row.type === type && row.id === id);
-    if (match) set(obj, key, match.url);
+    if (!match || !/^https?:\/\//i.test(match.url)) return;
+    if (obj.disable === true) {
+      delete obj.disable;
+      delete obj.msg;
+      if (type === 'video') obj.status = 2;
+      changed = true;
+    }
+    set(obj, key, match.url);
+  }
+  function enable(action) {
+    if (action?.enable !== false) return;
+    set(action, 'enable', true);
+    if ('reason' in action) set(action, 'reason', '');
+  }
+  function allowSave(item) {
+    const config = item.media_save_config;
+    const switches = list(item.function_switch);
+    for (const action of switches) {
+      if (action?.enable !== false) continue;
+      const name = [action.type, action.function_type, action.name, action.key]
+        .find(value => typeof value === 'string' && !/^\d*$/.test(value));
+      // Older image notes may have a single unnamed save switch.
+      if (/(^|_)(save|download)(_|$)|保存|下载/i.test(name || action.reason || '') ||
+          (!name && !action.reason && switches.length === 1 && config?.disable_save === true)) {
+        enable(action);
+      }
+    }
+    if (config && typeof config === 'object' && !Array.isArray(config)) {
+      set(config, 'disable_save', false);
+      set(config, 'disable_watermark', true);
+    }
+
+    if (!item.share_info || typeof item.share_info !== 'object' || Array.isArray(item.share_info)) return;
+    const entries = item.share_info.function_entries;
+    if (entries == null) {
+      set(item.share_info, 'function_entries', [{ type: 'video_download' }]);
+      return;
+    }
+    if (!Array.isArray(entries)) return;
+    const index = entries.findIndex(entry => entry?.type === 'video_download');
+    const download = index < 0 ? { type: 'video_download' } : entries[index];
+    enable(download);
+    if (index !== 0) {
+      if (index > 0) entries.splice(index, 1);
+      entries.unshift(download);
+      changed = true;
+    }
   }
   function note(item) {
-    if (item?.media_save_config) set(item.media_save_config, 'disable_watermark', true);
+    if (!item || typeof item !== 'object') return;
+    allowSave(item);
     remember('video', item?.id, mediaURL(item?.video_info_v2?.media));
     for (const photo of list(item?.images_list)) {
       remember('photo', photo?.live_photo_file_id, mediaURL(photo?.live_photo?.media));

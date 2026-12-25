@@ -93,17 +93,20 @@ test('Failures, malformed payloads and unrecognized pickup pages pass through on
   assert.deepEqual(run(pdd, '<div>keep</div><script>var label = "index_gif-container"</script>'), {});
 });
 
-test('Xiaohongshu keeps organic feeds, identifiers, recommendations and original save permissions', () => {
+test('Xiaohongshu enables saving on image notes without hiding organic feeds or changing other actions', () => {
   const normal = [{ model_type: 'live_v2' }, { model_type: 'note', has_related_goods: true, card_icon: 2 },
     { note_attributes: ['goods'], related_ques: {} }, { model_type: 'future' }, null];
   assert.deepEqual(JSON.parse(run(red, { data: [...normal, { ads_info: {} }] }).body), { data: normal });
   const root = 'https://edith.xiaohongshu.com/api/sns/';
-  const note = { id: '1', red_id: 'user', function_switch: [{ enable: false }], media_save_config: { disable_save: true },
+  const note = { id: '1', red_id: 'user', function_switch: [{ enable: false, reason: '作者已关闭保存' },
+    { type: 'comment', enable: false, reason: '关闭评论' }], media_save_config: { disable_save: true },
     share_info: { function_entries: [{ type: 'share' }] } };
   const input = { data: [{ note_list: [note] }] };
   for (const endpoint of ['v1/note/imagefeed', 'v2/note/feed']) {
     const out = JSON.parse(run(root + endpoint, input).body).data[0].note_list;
-    assert.deepEqual(out, [{ ...note, media_save_config: { disable_save: true, disable_watermark: true } }]);
+    assert.deepEqual(out, [{ ...note, media_save_config: { disable_save: false, disable_watermark: true },
+      function_switch: [{ enable: true, reason: '' }, note.function_switch[1]],
+      share_info: { function_entries: [{ type: 'video_download' }, { type: 'share' }] } }]);
   }
   assert.deepEqual(run(root + 'v4/followfeed', { data: { items: [{ recommend_reason: 'recommend_user' }] } }), {});
   assert.deepEqual(JSON.parse(run(root + 'v2/system_service/splash_config', { data: { ads_groups: [1], theme: 'keep' } }).body),
@@ -124,11 +127,62 @@ test('Xiaohongshu video, Live Photo and comment save URLs match only their own m
   const video = { note_id: 'v', download_url: 'server' };
   assert.equal(JSON.parse(call('v10/note/video/save', video).body).data.download_url, 'https://example.org/video');
   assert.deepEqual(call('v10/note/video/save', { ...video, note_id: 'other' }), {});
-  assert.deepEqual(call('v10/note/video/save', { ...video, disable: true }), {});
-  const photo = call('v1/note/live_photo/save', { datas: [{ file_id: 'v', url: 'server' }] });
+  const blocked = { note_id: 'v', disable: true, status: 0, download_url: '', msg: '禁止下载', extra: 8 };
+  assert.deepEqual(JSON.parse(call('v10/note/video/save', blocked).body).data,
+    { note_id: 'v', status: 2, download_url: 'https://example.org/video', extra: 8 });
+  assert.deepEqual(call('v10/note/video/save', { ...blocked, note_id: 'unrelated' }), {});
+  const photo = call('v1/note/live_photo/save', { datas: [{ file_id: 'v', url: '', disable: true }] });
+  assert.equal(JSON.parse(photo.body).data.datas[0].disable, undefined);
   assert.equal(JSON.parse(photo.body).data.datas[0].url, 'https://example.org/photo');
   const comment = call('v1/interaction/comment/video/download', { video: { video_id: 'v', video_url: 'server' } });
   assert.equal(JSON.parse(comment.body).data.video.video_url, 'https://example.org/comment');
+});
+
+test('Video menus keep action metadata and expose one enabled download action on repeated rewrites', () => {
+  const download = { type: 'video_download', title: '下载', enable: false, reason: '限制' };
+  const share = { type: 'share', title: '分享' };
+  const video = { id: 'v1', model_type: 'note', media_save_config: { disable_save: true, extra: 3 },
+    function_switch: [{ type: 'video_download', enable: false }, { type: 'share', enable: false }],
+    share_info: { function_entries: [share, download] } };
+  for (const path of ['v3/note/videofeed', 'v4/note/videofeed']) {
+    const url = 'https://edith.xiaohongshu.com/api/sns/' + path;
+    const result = JSON.parse(run(url, { data: [video, { model_type: 'ad' }] }).body);
+    assert.deepEqual(result.data, [{ ...video, media_save_config: { disable_save: false, disable_watermark: true, extra: 3 },
+      function_switch: [{ type: 'video_download', enable: true }, video.function_switch[1]],
+      share_info: { function_entries: [{ ...download, enable: true, reason: '' }, share] } }]);
+    assert.deepEqual(run(url, result), {});
+    const empty = run(url, { data: [{ share_info: { function_entries: [] } }] });
+    assert.deepEqual(JSON.parse(empty.body).data[0].share_info.function_entries, [{ type: 'video_download' }]);
+  }
+});
+
+test('Only download controls are restored for legacy notes and partially populated share menus', () => {
+  const url = 'https://edith.xiaohongshu.com/api/sns/v1/note/imagefeed';
+  const input = { data: [{ note_list: [
+    { media_save_config: { disable_save: true }, function_switch: [{ enable: false }] },
+    { share_info: { title: 'share' }, function_switch: [{ type: 3, enable: false, reason: '无法下载' }] },
+    { function_switch: [{ type: 'comment', enable: false }], share_info: { function_entries: 'unknown' } },
+  ] }] };
+  const notes = JSON.parse(run(url, input).body).data[0].note_list;
+  assert.equal(notes[0].function_switch[0].enable, true);
+  assert.deepEqual(notes[1].share_info, { title: 'share', function_entries: [{ type: 'video_download' }] });
+  assert.deepEqual(notes[1].function_switch, [{ type: 3, enable: true, reason: '' }]);
+  assert.deepEqual(notes[2], input.data[0].note_list[2]);
+});
+
+test('Restricted downloads require a current same-note media URL and never rewrite API failures', () => {
+  const url = 'https://edith.xiaohongshu.com/api/sns/v10/note/video/save';
+  const data = { note_id: 'abc', disable: true, msg: '无法保存' };
+  const cached = { type: 'video', id: 'abc', url: 'https://example.org/movie', expires: Date.now() + 60000 };
+  const cache = entry => new Map([['redBookMediaForSave', JSON.stringify([entry])]]);
+  for (const entry of [{ ...cached, expires: 0 }, { ...cached, type: 'comment' }, { ...cached, id: 'wrong' }]) {
+    assert.deepEqual(run(url, { data }, { store: cache(entry) }), {});
+  }
+  for (const error of [{ success: false }, { code: -100 }, { code: 403 }, { error: 'unauthorized' }]) {
+    assert.deepEqual(run(url, { ...error, data }, { store: cache(cached) }), {});
+  }
+  assert.deepEqual(run(url, { data }, { store: cache(cached), status: 403 }), {});
+  assert.deepEqual(run(url, { data }), {});
 });
 
 test('Weibo removes marked ads while keeping normal feeds, votes, avatars and follow controls', () => {
