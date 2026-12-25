@@ -1,4 +1,3 @@
-// Run manually with Node.js 18+. Only write to the ignored local comparison cache.
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';

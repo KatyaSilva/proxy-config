@@ -1,5 +1,3 @@
-// Surge adapter for WeChat's confirmation pages. Original flow and BoxJs settings:
-// https://github.com/zZPiglet/Task/blob/master/asset/UnblockURLinWeChat.js
 (function () {
   'use strict';
   const hosts = ['weixin110.qq.com', 'security.wechat.com'];

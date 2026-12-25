@@ -1,8 +1,3 @@
-/**
- * Surge port of MaYIHEI/paperclip IP quality web test.
- * Upstream source/credits and MIT license: see README.md and LICENSE.
- * Generated deployment file: run node IPQuality/build.mjs to rebuild.
- */
 (function () {
   'use strict';
   const VERSION = '2026.11.14';

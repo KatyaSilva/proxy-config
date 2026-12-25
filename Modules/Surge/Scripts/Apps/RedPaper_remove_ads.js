@@ -1,9 +1,3 @@
-// Surge adapter based on RuCu6 via KeLee, verified 2026-12-12.
-/*
-引用地址 https://raw.githubusercontent.com/RuCu6/Loon/main/Scripts/xiaohongshu.js
-*/
-// 2026-02-14 15:00
-
 (function () {
   let result = {};
   try {

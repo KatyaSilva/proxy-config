@@ -1,5 +1,3 @@
-// Run with PLAYWRIGHT_MODULE pointing to an installed Playwright package.
-// All paperclip.test requests use the offline harness; all other network is blocked.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';

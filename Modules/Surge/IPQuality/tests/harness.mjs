@@ -1,4 +1,3 @@
-// Offline Surge host: never performs real network requests or changes policies.
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { webcrypto } from 'node:crypto';

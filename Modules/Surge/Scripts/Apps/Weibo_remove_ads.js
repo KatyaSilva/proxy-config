@@ -1,9 +1,3 @@
-// Surge adapter based on RuCu6 via KeLee, verified 2026-12-12.
-/*
-引用地址：https://raw.githubusercontent.com/RuCu6/Loon/main/Scripts/weibo.js
-*/
-// 2026-04-23 18:00
-
 (function () {
   let result = {};
   try {

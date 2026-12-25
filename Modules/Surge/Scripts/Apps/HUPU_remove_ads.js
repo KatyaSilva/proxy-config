@@ -1,9 +1,3 @@
-// Surge adapter based on ZenmoFeiShi via KeLee, verified 2026-12-12.
-/*
-脚本引用https://raw.githubusercontent.com/ZenmoFeiShi/Qx/main/HP.js
-*/
-// 2024-06-14 11:04
-
 (function () {
   let result = {};
   try {

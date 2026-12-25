@@ -1,5 +1,3 @@
-// Surge adapters for the collection's Umetrip, 12306 and Tonghuashun rules.
-// Original rule logic: Kelee / RuCu6 and androidcn/userscripts.
 (function () {
   'use strict';
   const mode = typeof $argument === 'string' ? $argument : '';

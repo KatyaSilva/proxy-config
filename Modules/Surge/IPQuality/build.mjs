@@ -1,4 +1,3 @@
-// Build a single Surge script; no eval or runtime JavaScript downloads.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';

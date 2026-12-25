@@ -1,9 +1,3 @@
-// Surge adapter based on RuCu6 via KeLee, verified 2026-12-12.
-/*
-脚本引用https://raw.githubusercontent.com/RuCu6/QuanX/main/Scripts/jingdong.js
-*/
-// 2024-01-23 09:50
-
 (function () {
   let result = {};
   try {

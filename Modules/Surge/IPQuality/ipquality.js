@@ -1,8 +1,3 @@
-/**
- * Surge port of MaYIHEI/paperclip IP quality web test.
- * Upstream source/credits and MIT license: see README.md and LICENSE.
- * Generated deployment file: run node IPQuality/build.mjs to rebuild.
- */
 (function () {
   'use strict';
   const VERSION = '2026.11.14';
@@ -380,23 +375,7 @@
   });
 
   function runUpstreamEngine($done, $persistentStore, $environment, $httpClient, $utils, $notification) {
-    /**
- * 节点 IP 质量检测 · Loon generic 脚本
- *
- * 使用:在 Loon 的节点或策略组页面对目标执行「节点 IP 质量检测」
- *
- * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
- * @Reference: @Roddy-D <https://github.com/Roddy-D/Loon_plugins>
- * @Reference: @xykt <https://github.com/xykt/IPQuality>
- * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-07-22
- *
- * ===== Loon =====
- * [Script]
- * generic script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/testing/loon/ipquality/ipquality.js?ver=r32, tag=节点 IP 质量检测, timeout=50, img-url=shield.lefthalf.filled.system, enable=true
- */
-
-const SCRIPT_VERSION = "2026-07-22.r32";
+    const SCRIPT_VERSION = "2026-07-22.r32";
 const IPPURE_URL = "https://my.ippure.com/v1/info";
 const IPIFY_URL = "https://api4.ipify.org?format=json";
 const IPAPI_URL = "https://api.ipapi.is/";
@@ -3308,16 +3287,7 @@ function surgeDiagnostics(data, audit, risks, media) {
   }
 
   function runUpstreamSpeed($done, $persistentStore, $request, $httpClient) {
-    /**
- * 节点 IP 质量检测 · HTTPS 轻量测速
- *
- * 通过目标节点访问 Cloudflare 官方测速端点，测量端到端延迟与轻量吞吐。
- *
- * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
- * @Updated: 2026-08-04
- */
-
-const SPEED_VERSION = "2026-08-04.poc12";
+    const SPEED_VERSION = "2026-08-04.poc12";
 const SESSION_KEY = "paperclip.ipquality.web.session";
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const TOTAL_BUDGET_MS = 14000;

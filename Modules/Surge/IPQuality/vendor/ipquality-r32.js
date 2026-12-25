@@ -1,19 +1,3 @@
-/**
- * 节点 IP 质量检测 · Loon generic 脚本
- *
- * 使用:在 Loon 的节点或策略组页面对目标执行「节点 IP 质量检测」
- *
- * @Author: MaYIHEI <https://github.com/MaYIHEI/paperclip>
- * @Reference: @Roddy-D <https://github.com/Roddy-D/Loon_plugins>
- * @Reference: @xykt <https://github.com/xykt/IPQuality>
- * @Channel: Telegram 频道 https://t.me/mayihei
- * @Updated: 2026-07-22
- *
- * ===== Loon =====
- * [Script]
- * generic script-path=https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/testing/loon/ipquality/ipquality.js?ver=r32, tag=节点 IP 质量检测, timeout=50, img-url=shield.lefthalf.filled.system, enable=true
- */
-
 const SCRIPT_VERSION = "2026-07-22.r32";
 const IPPURE_URL = "https://my.ippure.com/v1/info";
 const IPIFY_URL = "https://api4.ipify.org?format=json";

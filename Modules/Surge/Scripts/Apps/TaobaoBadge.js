@@ -1,5 +1,4 @@
 (function () {
-// 杏九 · https://github.com/xingjiu29/Taobao/blob/e71fa409c4f1f1374a7c29a3c883203f02956e4a/TaobaoBadge.js
 function b64dec(s) {
   var c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   var out = [], buf = 0, bits = 0;

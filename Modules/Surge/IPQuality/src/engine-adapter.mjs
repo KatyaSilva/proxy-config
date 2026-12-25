@@ -1,4 +1,3 @@
-// Small, checked patches against the pinned upstream source. Vendor files stay intact.
 export function adaptEngine(source) {
   function once(before, after) {
     if (source.split(before).length !== 2) throw new Error('Upstream patch anchor changed: ' + before.slice(0, 70));

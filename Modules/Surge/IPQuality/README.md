@@ -47,8 +47,8 @@ Surge 模块通过内部 `$httpAPI` **读取**策略列表，无需配置对外 
 
 - 插件、网页和独立测速参考：`MaYIHEI/paperclip@4ac782dfd392ce67f73c33128b72bf36ad50cd01`，`loon/ipquality-web-test`，版本 `poc12`。
 - 检测引擎使用原插件明确引用的 `MaYIHEI/paperclip@eaa04fe0a9f37ccfafdd11930d28fd5ff3f04718`，`loon/ipquality/ipquality.js`，版本 `2026-07-22.r32`。没有改用该仓库当前归档目录中的另一版引擎。
-- 作者 MaYIHEI；引擎原有参考署名 Roddy-D、xykt 均保留在源码中。上游 MIT 许可见 [LICENSE](./LICENSE)。
-- `vendor` 文件保留原文；构建时通过 `src/engine-adapter.mjs` 应用可核对的补丁，处理可读节点名、探针轮询、匿名接口限制、配额识别和报告完成状态。Surge 网络接口、会话及页面适配放在 `src` 中。
+- 作者为 [MaYIHEI](https://github.com/MaYIHEI/paperclip)，引擎参考了 [Roddy-D](https://github.com/Roddy-D/Loon_plugins) 和 [xykt](https://github.com/xykt/IPQuality) 的项目。上游 MIT 许可见 [LICENSE](./LICENSE)。
+- `vendor` 文件仅移除了文件头注释。构建时通过 `src/engine-adapter.mjs` 应用可核对的补丁，处理可读节点名、探针轮询、匿名接口限制、配额识别和报告完成状态。Surge 网络接口、会话及页面适配放在 `src` 中。
 
 ## 本次实测记录
 

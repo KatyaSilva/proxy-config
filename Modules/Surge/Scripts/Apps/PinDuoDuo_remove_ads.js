@@ -1,5 +1,3 @@
-// Surge adaptation of KeLee's pickup page filters (https://t.me/ibilibili).
-// Keep Pinduoduo's own Next.js chunks. Only edit the returned pickup page.
 (function () {
   let result = {};
   try {

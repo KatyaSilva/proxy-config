@@ -1,5 +1,4 @@
 #!/bin/zsh
-# Run from Finder or any working directory.
 cd -- "${0:A:h}" || exit 1
 export PATH="$PATH:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin"
 if ! command -v node >/dev/null; then

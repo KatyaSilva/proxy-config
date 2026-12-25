@@ -1,9 +1,3 @@
-// Surge adapter based on RuCu6 via KeLee, verified 2026-12-12.
-/*
-脚本引用 https://raw.githubusercontent.com/RuCu6/Loon/main/Scripts/soul.js
-*/
-// 2024-10-15 10:20
-
 (function () {
   let result = {};
   try {
