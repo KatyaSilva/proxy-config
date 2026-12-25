@@ -2,6 +2,7 @@
 
 | 脚本 | 原作者与参考项目 |
 | --- | --- |
+| 哔哩哔哩 | [kokoryh/Sparkle](https://github.com/kokoryh/Sparkle/tree/357f38185c12739e041e7bffb6b95afb8bfeb0e9/proto/bilibili)（接口与 Protobuf 字段参考） |
 | 虎扑 | ZenmoFeiShi、可莉 |
 | 京东、小红书、Soul、微博 | RuCu6、可莉 |
 | 拼多多 | 可莉 |
