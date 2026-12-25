@@ -190,7 +190,6 @@ DOMAIN-SUFFIX,hkg.bcebos.com
 DOMAIN-SUFFIX,hotmail.com
 DOMAIN-SUFFIX,hoyolab.com
 DOMAIN-SUFFIX,hoyoverse.com
-DOMAIN-SUFFIX,hpstore-china.com
 DOMAIN-SUFFIX,hulu.com
 DOMAIN-SUFFIX,huluim.com
 DOMAIN-SUFFIX,iana.org
@@ -225,7 +224,6 @@ DOMAIN-SUFFIX,kernel.org
 DOMAIN-SUFFIX,kotlinlang.org
 DOMAIN-SUFFIX,kubernetes.io
 DOMAIN-SUFFIX,kwai.com
-DOMAIN-SUFFIX,larkofficeimg.com
 DOMAIN-SUFFIX,larksuite.com
 DOMAIN-SUFFIX,larksuitecdn.com
 DOMAIN-SUFFIX,larksuiteimg.com
@@ -309,8 +307,6 @@ DOMAIN-SUFFIX,office.com
 DOMAIN-SUFFIX,office.net
 DOMAIN-SUFFIX,office365.com
 DOMAIN-SUFFIX,onedrive.com
-DOMAIN-SUFFIX,oneplus.com
-DOMAIN-SUFFIX,oneplus.net
 DOMAIN-SUFFIX,openresty.org
 DOMAIN-SUFFIX,opera.com
 DOMAIN-SUFFIX,oracle.com
@@ -361,7 +357,6 @@ DOMAIN-SUFFIX,ruby-lang.org
 DOMAIN-SUFFIX,rubygems.org
 DOMAIN-SUFFIX,rust-lang.org
 DOMAIN-SUFFIX,s.team
-DOMAIN-SUFFIX,samsung.com
 DOMAIN-SUFFIX,samsungads.com
 DOMAIN-SUFFIX,scala-lang.org
 DOMAIN-SUFFIX,scdn.co
@@ -409,7 +404,6 @@ DOMAIN-SUFFIX,t.me
 DOMAIN-SUFFIX,tailscale.com
 DOMAIN-SUFFIX,tailwindcss.com
 DOMAIN-SUFFIX,tampermonkey.net
-DOMAIN-SUFFIX,taptap.com
 DOMAIN-SUFFIX,taptap.io
 DOMAIN-SUFFIX,tdesktop.com
 DOMAIN-SUFFIX,telegra.ph
@@ -474,7 +468,6 @@ DOMAIN-SUFFIX,vultr.com
 DOMAIN-SUFFIX,w3.org
 DOMAIN-SUFFIX,w3schools.com
 DOMAIN-SUFFIX,wa.me
-DOMAIN-SUFFIX,wechat.com
 DOMAIN-SUFFIX,whatsapp.com
 DOMAIN-SUFFIX,whatsapp.net
 DOMAIN-SUFFIX,wikimedia.org
@@ -488,8 +481,6 @@ DOMAIN-SUFFIX,wise.com
 DOMAIN-SUFFIX,wordpress.com
 DOMAIN-SUFFIX,workers.dev
 DOMAIN-SUFFIX,wp.com
-DOMAIN-SUFFIX,wps.com
-DOMAIN-SUFFIX,wpscdn.com
 DOMAIN-SUFFIX,x.com
 DOMAIN-SUFFIX,xbox.com
 DOMAIN-SUFFIX,xboxlive.com
@@ -700,7 +691,6 @@ AND,((DOMAIN-SUFFIX,alibabacloud.com),(NOT,((DOMAIN,account-cn.alibabacloud.com)
 AND,((DOMAIN-SUFFIX,apple.cn),(NOT,((OR,((DOMAIN,apple.cn),(DOMAIN,www.apple.cn))))))
 AND,((DOMAIN-SUFFIX,apple.com),(NOT,((OR,((DOMAIN,captive.apple.com),(DOMAIN,lcdn-locator.apple.com))))))
 AND,((DOMAIN-SUFFIX,globalsign.com),(NOT,((OR,((DOMAIN,ocsp.globalsign.com),(DOMAIN,ocsp2.globalsign.com))))))
-AND,((DOMAIN-SUFFIX,larkoffice.com),(NOT,((DOMAIN,www.larkoffice.com))))
 AND,((DOMAIN-SUFFIX,microsoft.com),(NOT,((OR,((DOMAIN-SUFFIX,dl.delivery.mp.microsoft.com),(DOMAIN,download.microsoft.com),(DOMAIN,download.visualstudio.microsoft.com),(DOMAIN,officecdn.microsoft.com),(DOMAIN,vscode.download.prss.microsoft.com))))))
 AND,((DOMAIN-SUFFIX,miniso.com),(NOT,((DOMAIN,www.miniso.com))))
 AND,((DOMAIN-SUFFIX,msi.cn),(NOT,((DOMAIN,www.msi.cn))))
