@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-12",
+  "apps": [
+    {
+      "id": "HUPU",
+      "name": "虎扑去广告",
+      "rules": "51db5a2ace33c7e549128dadd50e1e394dc1730b8b4c964e548ec6836feaae6e",
+      "sha": "43ec9962925a76ca49cf1491a73430bd1b7fc3ef206de50eb0083c75b69865a6"
+    },
+    {
+      "id": "RedPaper",
+      "name": "小红书去广告",
+      "rules": "4b5ac70cb25ab77f7db8d28152ed3f4fcf8d0861b047b85f1719b2a4a90b3977",
+      "sha": "f7b637c9c738b18f72dd61824e25b06dad7d55553de204daad0dddd675a74f0c"
+    },
+    {
+      "id": "Weibo",
+      "name": "微博去广告",
+      "rules": "972cb17d0f2f1ac1be68b254d372f09f3040231e11905764b0406b0587473dc5",
+      "sha": "026ccd766a53f744c2bf2aad93c4deb6f207defe4daf973178bb3e4193c997fb"
+    },
+    {
+      "id": "PinDuoDuo",
+      "name": "拼多多去广告",
+      "rules": "f7907e5034ad0509c903b9732cd1624211b3567fa72248e6931c0f0c28d89fc4",
+      "sha": "63af2e44da24da11f5c1bc930aefdcef2ce16aa65293be3e80ba8520d46e9c58"
+    },
+    {
+      "id": "JD",
+      "name": "京东去广告",
+      "rules": "909d0e96527ff42c64d2d79da4f21f1a79b4686b62cedd6fa80c1e80392391cf",
+      "sha": "c029c4151fe73b3a6f660d0933393d1b6afd1969651f01a88d5a357abfdd7cb4"
+    },
+    {
+      "id": "Soul",
+      "name": "Soul去广告",
+      "rules": "0a67be54a3802e307046861e42f82d87593551fecf112dfaba9c613e3d3ce526",
+      "sha": "5a9a02b54668a58dbe2942d39eca12612b2f4669a6cd4fe2847032cbea753d0a"
+    },
+    {
+      "id": "Taobao",
+      "name": "淘宝去广告",
+      "rules": "8778dac28914c999814786d615c46f2a82875bbd51ec58b7bf06a54e2e1dc2eb",
+      "sha": "3ccb2093683d84a0085a24506fb04d3ac87713e8e1bade764711816e8908d903"
+    }
+  ]
+}
