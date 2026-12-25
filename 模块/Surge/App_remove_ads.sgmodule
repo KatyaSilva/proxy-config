@@ -463,7 +463,7 @@ http-response-jq (?i)^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/chan
 虎扑_移除虎扑广告_4 = type=http-response, pattern=(?i)^https:\/\/games\.mobileapi\.hupu\.com\/\d\/\d\.\d\.\d+\/bplapi\/user\/v1\/more, script-path=https://kelee.one/Resource/JavaScript/HUPU/HUPU_remove_ads.js, requires-body=true, max-size=-1, timeout=20
 
 # 航旅纵横
-航旅纵横_移除首页广告 = type=http-response, pattern=(?i)^https?:\/\/(114\.115\.217\.129|home\.umetrip\.com)\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/KatyaSilva/loon-surge-remove-ads/main/Scripts/app_compat.js, argument="umetrip", timeout=20
+航旅纵横_移除首页广告 = type=http-response, pattern=(?i)^https?:\/\/(114\.115\.217\.129|home\.umetrip\.com)\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/%E6%A8%A1%E5%9D%97/Surge/Scripts/app_compat.js, argument="umetrip", timeout=20
 
 # 小红书
 小红书_移除图片和实况照片水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save), script-path=https://kelee.one/Resource/JavaScript/RedPaper/RedPaper_remove_ads.js, requires-body=true, max-size=-1, timeout=20
@@ -482,7 +482,7 @@ http-response-jq (?i)^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/chan
 # 微信外部链接解锁
 # 来源：https://kelee.one/Tool/Loon/Lpx/Weixin_external_links_unlock.lpx；作者：zZPiglet；上游日期：2026-10-02 13:57:49。
 # 强制跳转仅用于普通外链，短时间内重复跳转会回到确认页。
-微信_外部链接解锁 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/KatyaSilva/loon-surge-remove-ads/main/Scripts/wechat_redirect.js, requires-body=true, max-size=-1, engine=webview, timeout=10, argument="forceRedirect={{{forceRedirect}}}"
+微信_外部链接解锁 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/%E6%A8%A1%E5%9D%97/Surge/Scripts/wechat_redirect.js, requires-body=true, max-size=-1, engine=webview, timeout=10, argument="forceRedirect={{{forceRedirect}}}"
 
 # 微博
 微博_移除首页推广 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active), script-path=https://kelee.one/Resource/JavaScript/Weibo/Weibo_remove_ads.js, requires-body=true, max-size=-1, timeout=20
@@ -513,7 +513,7 @@ http-response-jq (?i)^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/chan
 京东_移除京东广告 = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome), script-path=https://kelee.one/Resource/JavaScript/JD/JD_remove_ads.js, requires-body=true, max-size=-1, timeout=20
 
 # 12306
-12306_移除12306应用内广告 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/KatyaSilva/loon-surge-remove-ads/main/Scripts/app_compat.js, argument="12306", timeout=20
+12306_移除12306应用内广告 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/%E6%A8%A1%E5%9D%97/Surge/Scripts/app_compat.js, argument="12306", timeout=20
 
 # Soul
 Soul_移除Soul广告 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|chat-live|post)\.soulapp\.cn\/(?:chat\/limitInfo|chatroom\/chatClassifyRoomList|homepage\/diamond\/position\/info|v2\/post\/recSquare\/subTabs|v6\/planet\/config), script-path=https://kelee.one/Resource/JavaScript/Soul/Soul_remove_ads.js, requires-body=true, max-size=-1, timeout=20
@@ -523,7 +523,7 @@ Soul_移除Soul广告 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|ch
 淘宝_移除淘宝开屏广告_2 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com\/\w+\.json, script-path=https://kelee.one/Resource/JavaScript/Taobao/Taobao_remove_ads.js, requires-body=true, max-size=-1, timeout=20
 
 # 同花顺
-同花顺_移除推荐广告 = type=http-response, pattern=^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend, requires-body=true, max-size=3145728, script-path=https://raw.githubusercontent.com/KatyaSilva/loon-surge-remove-ads/main/Scripts/app_compat.js, argument="tonghuashun", timeout=60
+同花顺_移除推荐广告 = type=http-response, pattern=^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend, requires-body=true, max-size=3145728, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/%E6%A8%A1%E5%9D%97/Surge/Scripts/app_compat.js, argument="tonghuashun", timeout=60
 
 [MITM]
 hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, bbs.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, m-cloud.zhihu.com, api.zhihu.com, www.zhihu.com, page-info.zhihu.com, zhida.zhihu.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, -i.vip.iqiyi.com, *.iqiyi.com, ci.xiaohongshu.com, edith.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, www.xiaohongshu.com, api.coolapk.com, mp.weixin.qq.com, weixin110.qq.com, security.wechat.com, *.weibo.cn, *.weibo.com, weibo.com, appconf.mail.163.com, dashi.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, stars.shuqireader.com, api.m.jd.com, m5.amap.com, ai.amap.com, m5-zb.amap.com, center.amap.com, sns.amap.com, info.amap.com, as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api*.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, chat-live.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn
