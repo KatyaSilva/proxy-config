@@ -96,7 +96,7 @@ test('Luckin Coffee AI overlay switch is effective', () => {
   assert.deepEqual(run(url, {}, {}, { aiLuckyFloat: false }), {});
 });
 
-test('the five new integrations replace their previous rules and keep gateway requests scoped', () => {
+test('Poizon, Fliggy, Damai and Sam’s Club keep gateway requests scoped', () => {
   const entries = mod.split('[Map Local]')[1].split('[Body Rewrite]')[0].split('\n')
     .filter(l => l.includes(' data-type=')).map(l => l.split(' data-type='));
   for (const url of [
@@ -180,16 +180,14 @@ test('Sam removes ad modules, recommendations and membership prompts without dro
   assert.deepEqual(JSON.parse(run(root + 'searchTextConf/queryList', wrap(['ad'])).body), wrap([]));
 });
 
-test('Zhihu panel, launch and feed use separate switches from Youku', () => {
-  const panel = run('https://www.zhihu.com/zhihu-clean-settings');
-  assert.equal(panel.response.status, 200);
-  assert.match(panel.response.body, /zhihu-clean-settings/);
-  assert.equal(Object.keys(options).filter(k => k.startsWith('zhihu_')).length, 60);
-  const launch = run('https://api.zhihu.com/commercial_api/launch_v2');
-  assert.deepEqual(JSON.parse(JSON.parse(launch.response.body).launch).ads, []);
-  const preset = 'https://api.zhihu.com/search/preset_words';
-  assert.deepEqual(run(preset, undefined, {}, { zhihu_sPreset: false }), {});
-  assert.deepEqual(JSON.parse(run(preset, undefined, {}, { sPreset: false }).response.body).words, []);
-  const feed = run('https://api.zhihu.com/topstory/recommend', { ad_info: 1, data: [{ type: 'feed_advert' }, { type: 'answer', id: 5 }] });
-  assert.deepEqual(JSON.parse(feed.body), { data: [{ type: 'answer', id: 5 }] });
+test('Zhihu panel, launch, answers and feed bypass the collection in both phases', () => {
+  for (const url of [
+    'https://www.zhihu.com/zhihu-clean-settings',
+    'https://api.zhihu.com/commercial_api/launch_v2',
+    'https://api.zhihu.com/search/preset_words',
+    'https://api.zhihu.com/topstory/recommend',
+    'https://page-info.zhihu.com/answers/v2/123',
+    'https://api.zhihu.com/answers/v2/123',
+    'https://m-cloud.zhihu.com/api/cloud/zhihu/config/all',
+  ]) assert.ok(!rules.some(r => r.pattern.test(url)), url);
 });

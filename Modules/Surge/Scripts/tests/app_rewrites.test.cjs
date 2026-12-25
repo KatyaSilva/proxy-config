@@ -47,14 +47,6 @@ test('Coolapk filters preserve missing or changed response schemas', () => {
   }
 });
 
-test('Zhihu v2 answer script matches only supported Zhihu hosts', () => {
-  const line = moduleText.split('\n').find(l => l.startsWith('知乎内容净化 = '));
-  const regex = new RegExp(line.match(/pattern=([^,]+)/)[1]);
-  for (const host of ['api.zhihu.com', 'page-info.zhihu.com']) {
-    assert.ok(regex.test('https://' + host + '/answers/v2/123'));
-  }
-  for (const host of ['api.com', 'page-info.com', 'api.zhihu.com.example.org']) {
-    assert.ok(!regex.test('https://' + host + '/answers/v2/123'));
-  }
-  assert.ok(!rewrites.some(({pattern}) => pattern.includes('zhihu')));
+test('App collection has no Zhihu settings, scripts, domain rules or MITM hosts', () => {
+  assert.ok(!/zhihu|知乎|zhimg/i.test(moduleText));
 });
