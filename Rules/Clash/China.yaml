@@ -498,7 +498,6 @@ payload:
   - DOMAIN-SUFFIX,qiniucdn.com
   - DOMAIN-SUFFIX,qiniudn.com
   - DOMAIN-SUFFIX,qiniudns.com
-  - DOMAIN-SUFFIX,qiniup.com
   - DOMAIN-SUFFIX,qiyi.com
   - DOMAIN-SUFFIX,qiyipic.com
   - DOMAIN-SUFFIX,qlogo.cn
@@ -516,7 +515,6 @@ payload:
   - DOMAIN-SUFFIX,qunarzz.com
   - DOMAIN-SUFFIX,qy.net
   - DOMAIN-SUFFIX,qzone.com
-  - DOMAIN-SUFFIX,realme.com
   - DOMAIN-SUFFIX,realmemobile.com
   - DOMAIN-SUFFIX,rnote.com
   - DOMAIN-SUFFIX,rsproxy.cn
@@ -672,9 +670,11 @@ payload:
   - AND,((DOMAIN-SUFFIX,chinamobile.com),(NOT,((DOMAIN-SUFFIX,hk.chinamobile.com))))
   - AND,((DOMAIN-SUFFIX,cmbchina.com),(NOT,((OR,((DOMAIN,hk.cmbchina.com),(DOMAIN,london.cmbchina.com),(DOMAIN,ny.cmbchina.com),(DOMAIN,sg.cmbchina.com),(DOMAIN,us.cmbchina.com))))))
   - AND,((DOMAIN-SUFFIX,mi.com),(NOT,((OR,((DOMAIN-SUFFIX,c.mi.com),(DOMAIN,de-ha.mqtt.io.mi.com),(DOMAIN,de.api.io.mi.com),(DOMAIN,de.ha.api.io.mi.com),(DOMAIN,i2-ha.mqtt.io.mi.com),(DOMAIN,i2.api.io.mi.com),(DOMAIN,i2.ha.api.io.mi.com),(DOMAIN,ru-ha.mqtt.io.mi.com),(DOMAIN,ru.api.io.mi.com),(DOMAIN,ru.ha.api.io.mi.com),(DOMAIN,sg-ha.mqtt.io.mi.com),(DOMAIN,sg.api.io.mi.com),(DOMAIN,sg.ha.api.io.mi.com),(DOMAIN,us-ha.mqtt.io.mi.com),(DOMAIN,us.api.io.mi.com),(DOMAIN,us.ha.api.io.mi.com))))))
-  - AND,((DOMAIN-SUFFIX,miui.com),(NOT,((OR,((DOMAIN,adv.sec.intl.miui.com),(DOMAIN,global.miui.com))))))
+  - AND,((DOMAIN-SUFFIX,miui.com),(NOT,((OR,((DOMAIN,adv.sec.intl.miui.com),(DOMAIN,global.miui.com),(DOMAIN,tracking.rus.miui.com))))))
   - AND,((DOMAIN-SUFFIX,qcloud.com),(NOT,((DOMAIN-SUFFIX,shortconn.im.qcloud.com))))
+  - AND,((DOMAIN-SUFFIX,qiniup.com),(NOT,((OR,((DOMAIN,up-ap-southeast-2.qiniup.com),(DOMAIN,up-ap-southeast-3.qiniup.com),(DOMAIN,up-as0.qiniup.com),(DOMAIN,up-na0.qiniup.com))))))
   - AND,((DOMAIN-SUFFIX,qq.com),(NOT,((DOMAIN,wetv.qq.com))))
+  - AND,((DOMAIN-SUFFIX,realme.com),(NOT,((OR,((DOMAIN,iot-eu-logser.realme.com),(DOMAIN,iot-logser.realme.com))))))
   - AND,((DOMAIN-SUFFIX,sf-express.com),(NOT,((DOMAIN,hk.sf-express.com))))
   - AND,((DOMAIN-SUFFIX,sina.com),(NOT,((DOMAIN,english.sina.com))))
   - AND,((DOMAIN-SUFFIX,taobao.com),(NOT,((OR,((DOMAIN,cashback.world.taobao.com),(DOMAIN,jstracker.world.taobao.com),(DOMAIN,world.taobao.com))))))
@@ -682,4 +682,4 @@ payload:
   - AND,((DOMAIN-SUFFIX,tencentcos.com),(NOT,((OR,((DOMAIN-SUFFIX,ap-bangkok.tencentcos.com),(DOMAIN-SUFFIX,ap-hongkong.tencentcos.com),(DOMAIN-SUFFIX,ap-jakarta.tencentcos.com),(DOMAIN-SUFFIX,ap-mumbai.tencentcos.com),(DOMAIN-SUFFIX,ap-seoul.tencentcos.com),(DOMAIN-SUFFIX,ap-singapore.tencentcos.com),(DOMAIN-SUFFIX,ap-tokyo.tencentcos.com),(DOMAIN-SUFFIX,eu-frankfurt.tencentcos.com),(DOMAIN-SUFFIX,eu-moscow.tencentcos.com),(DOMAIN-SUFFIX,na-ashburn.tencentcos.com),(DOMAIN-SUFFIX,na-siliconvalley.tencentcos.com),(DOMAIN-SUFFIX,na-toronto.tencentcos.com),(DOMAIN-SUFFIX,sa-saopaulo.tencentcos.com))))))
   - AND,((DOMAIN-SUFFIX,volces.com),(NOT,((OR,((DOMAIN-SUFFIX,tos-ap-southeast-1.volces.com),(DOMAIN-SUFFIX,tos-ap-southeast-3.volces.com),(DOMAIN-SUFFIX,tos-cn-hongkong.volces.com),(DOMAIN-SUFFIX,tos-s3-ap-southeast-1.volces.com),(DOMAIN-SUFFIX,tos-s3-ap-southeast-3.volces.com),(DOMAIN-SUFFIX,tos-s3-cn-hongkong.volces.com))))))
   - AND,((DOMAIN-SUFFIX,weibo.com),(NOT,((OR,((DOMAIN,hk.weibo.com),(DOMAIN,my.weibo.com),(DOMAIN,overseas.weibo.com),(DOMAIN,sg.weibo.com),(DOMAIN,th.weibo.com),(DOMAIN,tw.weibo.com),(DOMAIN,us.weibo.com))))))
-  - AND,((DOMAIN-SUFFIX,xiaomi.com),(NOT,((OR,((DOMAIN,ad.intl.xiaomi.com),(DOMAIN,data.mistat.intl.xiaomi.com),(DOMAIN,global.market.xiaomi.com))))))
+  - AND,((DOMAIN-SUFFIX,xiaomi.com),(NOT,((OR,((DOMAIN-SUFFIX,ad.intl.xiaomi.com),(DOMAIN,data.mistat.india.xiaomi.com),(DOMAIN,data.mistat.intl.xiaomi.com),(DOMAIN,data.mistat.rus.xiaomi.com),(DOMAIN,global.market.xiaomi.com))))))
