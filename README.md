@@ -1,6 +1,6 @@
 # 代理模块与分流规则
 
-[Modules](Modules)按客户端存放 Surge 模块和 Loon 插件。[Rules](Rules)按客户端存放分流规则。下面的订阅链接跟随 `main` 分支更新。
+[Modules](Modules) 存放 Surge 模块，[Rules](Rules) 存放分流规则。下面的订阅链接跟随 `main` 分支更新。
 
 ## Surge 分流规则
 
@@ -34,12 +34,6 @@ Surge 采用第一条命中的规则。为代理域名下的个别服务增加�
 | [节点 IP 质量检测](Modules/Surge/IPQuality/README.md) | [IPQuality.sgmodule](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule) |
 
 Surge 的「各软件去广告合集」从本仓库加载[应用脚本](Modules/Surge/Scripts/Apps)。虎扑、小红书、微博、拼多多、京东、Soul 和淘宝的脚本以 2026-12-12 核对的可莉版本为基础，独立维护。拼多多保留原站的前端脚本，只过滤取件页的推广内容。
-
-## Loon 插件
-
-| 插件 | 订阅地址 |
-| --- | --- |
-| 各软件去广告合集 | [App_remove_ads.lpx](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Loon/App_remove_ads.lpx) |
 
 ## 本地验证
 
