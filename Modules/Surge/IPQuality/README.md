@@ -4,7 +4,7 @@
 
 ## 安装与使用
 
-1. 在 Surge 中通过 URL 安装 [IPQuality.sgmodule](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/%E6%A8%A1%E5%9D%97/Surge/IPQuality.sgmodule)，启用模块与脚本功能。
+1. 在 Surge 中通过 URL 安装 [IPQuality.sgmodule](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule)，启用模块与脚本功能。
 2. 保持 Surge 接管浏览器流量，在 Safari 或其他浏览器打开 **http://paperclip.test/ipquality**。
 3. 选择现有节点、策略组或 `DIRECT`。选择项目后点击“开始检测”。打开页面、刷新节点列表都不会自动发起外部检测。
 4. 也可以运行 `IPQuality_Open`、`IPQuality_Basic`、`IPQuality_Risk` 或 `IPQuality_Media` 脚本，点按 Surge 通知打开网页。快捷入口会预选项目，进入网页后仍需点击“开始检测”。面板刷新按钮也可发送入口通知。
@@ -61,7 +61,7 @@ Surge 模块通过内部 `$httpAPI` **读取**策略列表，无需配置对外 
 
 ## 构建与验证
 
-在仓库的 `模块/Surge` 目录执行：
+在仓库的 `Modules/Surge` 目录执行：
 
 ```sh
 node IPQuality/build.mjs

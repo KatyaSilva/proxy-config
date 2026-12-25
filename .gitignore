@@ -1,8 +1,8 @@
 /*
 !/.gitignore
 !/README.md
-!/模块/
-!/规则/
+!/Modules/
+!/Rules/
 .DS_Store
 .cache/
 node_modules/
