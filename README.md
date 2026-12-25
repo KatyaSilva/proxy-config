@@ -85,7 +85,7 @@ rules:
 | [广告平台拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BlockAdvertisers.sgmodule) | 拦截第三方广告平台，放在去广告模块最上方。 |
 | [各软件去广告合集](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/App_remove_ads.sgmodule) | 过滤多款 App 的开屏和信息流广告。 |
 | [微信外部链接解锁](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/WeChat_Redirect.sgmodule) | 默认跳过微信普通外链确认页。设 `forceRedirect=false` 可改为通知打开。 |
-| [哔哩哔哩去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Bilibili_remove_ads.sgmodule) | 过滤推荐、播放页和直播广告，默认开启空降助手与 CDN 优化。 |
+| [哔哩哔哩去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Bilibili_remove_ads.sgmodule) | 过滤推荐、播放页和直播广告，默认开启 CDN 优化。 |
 | [YouTube 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YouTube_remove_ads.sgmodule) | 适用于 YouTube 和 YouTube Music，支持字幕及歌词翻译。 |
 | [可莉广告过滤器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Remove_ads_by_keli.sgmodule) | 补充拦截广告域名、开屏广告和推广接口。 |
 | [HTTPDNS 拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Block_HTTPDNS.sgmodule) | 拦截常见的 HTTPDNS 请求，让 Surge 处理域名解析。 |

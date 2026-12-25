@@ -66,7 +66,7 @@ test('Only the gRPC host uses the optimized request, both hosts keep response fi
     assert.equal(lookup('response', url).purifyComment, true);
     assert.equal(lookup('response', appUrl).purifyComment, true);
   }
-  assert.equal(lookup('request', progress.replace('grpc.biliapi.net', 'app.bilibili.com')).bsbPolicy, 'DIRECT');
+  assert.equal(scripts({ optimizeRequest: '#' })('request', view), undefined);
 });
 
 test('The device-aware tab script runs even without CDN optimization and replaces the fixed layout', () => {
@@ -112,34 +112,36 @@ test('Login errors and missing account data are returned intact', () => {
   }
 });
 
-test('SponsorBlock and CDN optimization are enabled by default', () => {
-  const lookup = scripts();
-  assert.equal(lookup('request', progress).bsbHost, 'bsb.prts.cc');
-  assert.equal(lookup('request', progress).bsbPolicy, 'DIRECT');
-  assert.equal(lookup('response', progress).bsb, 'on');
-  assert.equal(lookup('request', view).optimizeCdn, 'on');
-  assert.equal(lookup('response', view).optimizeCdn, 'on');
-  assert.equal(lookup('response', view).cdnHost, 'upos-sz-mirrorcos.bilivideo.com');
-  assert.equal(lookup('request', view).purifyComment, true);
-  assert.doesNotMatch(source, /^DOMAIN,bsbsb\.top,/m);
+test('The module exposes no SponsorBlock settings, service URLs or airborne request rules', () => {
+  assert.doesNotMatch(source, /sponsorBlock|bsbHost|bsbPolicy|bsb\.prts\.cc|bsbsb\.top|skipSegments|_airborne|空降助手/i);
+  assert.equal(scripts()('response', view).cdnHost, 'upos-sz-mirrorcos.bilivideo.com');
 });
 
-test('Turning off SponsorBlock disables both phases and leaves CDN optimization on', () => {
-  const lookup = scripts({ sponsorBlock: '#' });
-  assert.equal(lookup('request', progress), undefined);
-  assert.equal(lookup('request', grpc + 'community.service.dm.v1.DM/DmSegMobile'), undefined);
-  assert.equal(lookup('response', progress).bsb, '#');
-  assert.equal(lookup('response', view).optimizeCdn, 'on');
+test('Progress and danmaku requests stay untouched even with old settings', () => {
+  for (const lookup of [scripts(), scripts({ sponsorBlock: 'on', sponsorBlockHost: 'example.org',
+    sponsorBlockPolicy: 'DIRECT', optimizeRequest: '#' })]) {
+    for (const host of ['grpc.biliapi.net', 'app.bilibili.com']) {
+      const root = 'https://' + host + '/bilibili.';
+      for (const path of ['app.viewunite.v1.View/ViewProgress', 'app.view.v1.View/ViewProgress']) {
+        assert.equal(lookup('request', root + path), undefined);
+        assert.equal(lookup('response', root + path).bsb, false);
+      }
+      for (const phase of ['request', 'response']) {
+        assert.equal(lookup(phase, root + 'community.service.dm.v1.DM/DmSegMobile'), undefined);
+      }
+      assert.ok(lookup('response', root + 'community.service.dm.v1.DM/DmView'));
+    }
+  }
 });
 
-test('SponsorBlock passes the configured host and policy to the request script', () => {
-  const enabled = scripts({ sponsorBlockPolicy: '视频 代理', optimizeRequest: '#' });
-  assert.equal(enabled('request', view), undefined);
-  assert.equal(enabled('request', progress).bsbHost, 'bsb.prts.cc');
-  assert.equal(enabled('request', progress).bsbPolicy, '视频 代理');
-  assert.equal(enabled('response', progress).bsb, 'on');
-  const custom = scripts({ sponsorBlockHost: 'segments.example.org' });
-  assert.equal(custom('request', grpc + 'community.service.dm.v1.DM/DmSegMobile').bsbHost, 'segments.example.org');
+test('All shared protobuf handlers explicitly override the upstream on-by-default switch', () => {
+  const config = expand();
+  const lines = config.split('\n').filter(line => line.includes('/bilibili.protobuf.'));
+  assert.ok(lines.some(line => line.includes('type=http-request')));
+  assert.ok(lines.some(line => line.includes('type=http-response')));
+  for (const line of lines) {
+    assert.equal(JSON.parse(line.match(/argument="(.*)"$/)[1]).bsb, false);
+  }
 });
 
 test('CDN settings reach playback, feeds, dynamic pages and history without overlapping scripts', () => {
@@ -148,8 +150,8 @@ test('CDN settings reach playback, feeds, dynamic pages and history without over
   const disabled = scripts({ optimizeCdn: '#' });
   assert.equal(disabled('request', view).optimizeCdn, '#');
   assert.equal(disabled('response', view).optimizeCdn, '#');
-  assert.equal(disabled('response', progress).bsb, 'on');
-  assert.equal(disabled('request', progress).bsbHost, 'bsb.prts.cc');
+  assert.equal(disabled('response', progress).bsb, false);
+  assert.equal(disabled('request', progress), undefined);
   for (const args of [enabled('request', view), enabled('response', view),
     enabled('response', grpc + 'app.playerunite.v1.Player/PlayViewUnite'),
     enabled('response', grpc + 'app.dynamic.v2.Dynamic/DynAll')]) {
