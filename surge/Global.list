@@ -739,14 +739,20 @@ DOMAIN-SUFFIX,tos.mx
 # AI 应用与创作工具（普通代理）
 DOMAIN-SUFFIX,andi.link
 DOMAIN-SUFFIX,beautiful.ai
+DOMAIN-SUFFIX,citrolabs.ai
 DOMAIN-SUFFIX,consensus.app
 DOMAIN-SUFFIX,d-id.com
+DOMAIN-SUFFIX,deepl.com
 DOMAIN-SUFFIX,diabrowser.com
 DOMAIN-SUFFIX,diabrowser.engineering
 DOMAIN-SUFFIX,dreamgen.com
+DOMAIN-SUFFIX,ego.app
 DOMAIN-SUFFIX,elicit.com
 DOMAIN-SUFFIX,felo.ai
+DOMAIN-SUFFIX,fish.ai
+DOMAIN-SUFFIX,fish.audio
 DOMAIN-SUFFIX,getimg.ai
+DOMAIN-SUFFIX,grammarly.com
 DOMAIN-SUFFIX,h2o.ai
 DOMAIN-SUFFIX,hedra.com
 DOMAIN-SUFFIX,invideo.io
@@ -765,6 +771,7 @@ DOMAIN-SUFFIX,nousresearch.com
 DOMAIN-SUFFIX,novelai.net
 DOMAIN-SUFFIX,pixai.art
 DOMAIN-SUFFIX,playgroundai.com
+DOMAIN-SUFFIX,prowritingaid.com
 DOMAIN-SUFFIX,reve.com
 DOMAIN-SUFFIX,scite.ai
 DOMAIN-SUFFIX,seaart.ai
@@ -775,6 +782,8 @@ DOMAIN-SUFFIX,talkai.info
 DOMAIN-SUFFIX,tapnow.ai
 DOMAIN-SUFFIX,tensor.art
 DOMAIN-SUFFIX,tripo3d.ai
+DOMAIN-SUFFIX,typeless-static.com
+DOMAIN-SUFFIX,typeless.com
 DOMAIN-SUFFIX,undetectable.ai
 DOMAIN-SUFFIX,vibes.ai
 DOMAIN-SUFFIX,youmind.ai
