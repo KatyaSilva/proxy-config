@@ -3,6 +3,7 @@
 | 脚本 | 原作者与参考项目 |
 | --- | --- |
 | 哔哩哔哩 | [kokoryh/Sparkle](https://github.com/kokoryh/Sparkle/tree/357f38185c12739e041e7bffb6b95afb8bfeb0e9/proto/bilibili)（接口与 Protobuf 字段参考） |
+| YouTube 响应脚本 | [Maasea/sgmodule 65075cd](https://github.com/Maasea/sgmodule/blob/65075cdb388fc5e3094afd7e7314c67b243f3525/Script/Youtube/youtube.response.js) · [Apache 2.0](Scripts/YouTube/LICENSE) · 修改了非 UTF-8 字段的读取方式，保留原始字节。 |
 | 虎扑 | ZenmoFeiShi、可莉 |
 | 京东、小红书、Soul、微博 | RuCu6、可莉 |
 | 拼多多 | 可莉 |
