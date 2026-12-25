@@ -19,7 +19,7 @@ function source(url) {
 }
 
 test('Every app script resolves to a repository file without a legacy KeLee dependency', () => {
-  for (const [app, count] of Object.entries({ 虎扑: 4, 小红书: 12, 微博: 20, 拼多多: 1, 京东: 1, Soul: 1, 淘宝: 2 })) {
+  for (const [app, count] of Object.entries({ 虎扑: 4, 小红书: 12, 微博: 20, 拼多多: 1, 京东: 1, Soul: 1, 淘宝: 6 })) {
     assert.equal(rules.filter(r => r.name.startsWith(app + '_')).length, count, app);
   }
   for (const url of new Set(rules.map(r => r.url))) {
@@ -50,7 +50,7 @@ const weibo = 'https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php';
 const pdd = 'https://m.pinduoduo.net/mdkd/package?from_app_scan=1';
 const jd = 'https://api.m.jd.com/client.action?functionId=';
 const soul = 'https://api-user.soulapp.cn/homepage/diamond/position/info';
-const taobao = 'https://guide-acs.m.taobao.com/gw/mtop.taobao.cloudvideo.video.query/1.0/';
+const taobao = 'https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.newface.awesome.get/1.0/';
 
 test('Hupu and Xiaohongshu filter promotions and preserve feed items', () => {
   const result = { topBanner: {}, items: [{ id: 3 }] };
@@ -76,11 +76,18 @@ test('JD keeps the order and delivery status, Soul keeps unrelated services', ()
   assert.deepEqual(JSON.parse(run(soul, { data }).body), { data: [data[1]] });
 });
 
-test('Taobao suppresses video and poplayer startup ads', () => {
-  const data = { duration: '5', resources: [1], caches: [1], keep: true };
-  assert.deepEqual(JSON.parse(run(taobao, { data }).body).data, { duration: '0', resources: [], caches: [], keep: true });
-  const popup = run('https://poplayer.template.alibaba.com/demo.json', { enable: true, res: { images: ['ad'] } });
-  assert.deepEqual(JSON.parse(popup.body), { enable: false, res: { images: [] } });
+test('Taobao blocks splash and poplayer with local JSON and strips home popups', () => {
+  const local = mod.split('[Map Local]')[1].split('[Body Rewrite]')[0].split('\n')
+    .filter(l => l.startsWith('^')).map(l => l.split(' data-type='));
+  for (const url of ['https://poplayer.template.alibaba.com/demo.json',
+    'https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.splash.awesome.get/1.0/']) {
+    const matched = local.filter(([pattern]) => new RegExp(pattern).test(url));
+    assert.equal(matched.length, 1);
+    assert.match(matched[0][1], /text data="\{\}" status-code=200/);
+  }
+  const data = { containers: { home: { base: { homePagePopDatas: [1], keep: 42 } } } };
+  assert.deepEqual(JSON.parse(run(taobao, { data }).body).data.containers.home.base,
+    { homePagePopDatas: [], keep: 42 });
 });
 
 test('Pinduoduo keeps its own JS, pickup data, surrounding HTML and escaped script text', () => {

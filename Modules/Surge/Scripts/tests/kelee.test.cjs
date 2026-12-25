@@ -20,7 +20,7 @@ test('the baseline covers every hosted Apps script targeted by the collection', 
   const files = new Set([...collection.matchAll(/script-path=[^,\s]+\/Scripts\/Apps\/(\w+_remove_ads\.js)/g)]
     .map(m => m[1]));
   const { apps } = JSON.parse(fs.readFileSync(path.join(root, 'Tools/kelee-baseline.json'), 'utf8'));
-  assert.equal(files.size, 7);
+  assert.deepEqual([...files].sort(), ['HUPU', 'JD', 'PinDuoDuo', 'RedPaper', 'Soul', 'Weibo'].map(name => name + '_remove_ads.js'));
   assert.equal(files.size, apps.length);
   for (const entry of apps) {
     assert.ok(files.delete(entry.id + '_remove_ads.js'));

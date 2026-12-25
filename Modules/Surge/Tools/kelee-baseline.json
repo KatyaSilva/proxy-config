@@ -36,12 +36,6 @@
       "name": "Soul去广告",
       "rules": "0a67be54a3802e307046861e42f82d87593551fecf112dfaba9c613e3d3ce526",
       "sha": "5a9a02b54668a58dbe2942d39eca12612b2f4669a6cd4fe2847032cbea753d0a"
-    },
-    {
-      "id": "Taobao",
-      "name": "淘宝去广告",
-      "rules": "8778dac28914c999814786d615c46f2a82875bbd51ec58b7bf06a54e2e1dc2eb",
-      "sha": "3ccb2093683d84a0085a24506fb04d3ac87713e8e1bade764711816e8908d903"
     }
   ]
 }

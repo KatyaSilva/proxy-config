@@ -1,9 +1,10 @@
 #!name=各软件去广告合集
 #!version=2026.12.25
-#!arguments=forceRedirect:true
-#!arguments-desc=forceRedirect 控制微信普通外链，默认 true 跳过确认页，填 false 保留原页面并通过通知打开。支付宝链接仍需点按通知。请只打开可信链接。
-#!desc=Reddit、虎扑、航旅纵横、知乎、得物、闲鱼、爱奇艺、小红书、酷安、微信公众号、微博、网易邮箱大师、拼多多、夸克、京东、高德地图、滴滴、百度网盘、12306、Keep、QQ音乐、Soul、大麦、淘宝、飞猪旅行、同花顺、永辉线上超市、山姆会员商店的去广告及界面精简模块，另含微信外部链接解锁。
+#!arguments=forceRedirect:true,tabShortDrama:true,tabVip:true,tabFindMovie:true,homeDramaPromo:true,homeStudyIcon:true,homeFloatBall:true,homePromo:true,chTv:true,chMovie:true,chComic:true,chVariety:true,chChild:true,chDoc:true,chJuhaokan:true,chSports:true,chCulture:true,chAi:true,chLive:true,chEnt:true,chGame:true,chNews:true,chZhenxiang:true,chKnowledge:true,chLexue:true,chHealth:true,chAuto:true,chOther:true,sbCoin:true,sbBuy:true,sbGame:true,sPreset:true,sHomeAIIcon:true,sHomeAIBubble:true,sResultAI:true,sDiscover:true,sRankList:true,sFilterMovie:true,sShortVideoTab:true,sRelSearch:true,sRelWorks:false,sRelShortVideo:true,sMoreWorks:true,mineHot:true,minePromo:true,mineVipBenefit:true,mineActivity:true,mineWelfare:true,mineExclusiveRec:true,mineGuessLike:true,vipCoin:true,playFreeFlow:true,playVipBanner:true,playHighlightsTab:true,playDirectCard:true,playBookmark:true,playRoleWall:true,playCloudMerch:true,playMatchGame:true,playClub:true,playStarCard:true,playOtherTabs:true,playBehindScenes:true,playExtraClips:true,playRank:true,playRec:true,cmtNotice:true,cmtTopic:true,hide_home_icon_bar:true,tab_hide_shangou:true,tab_hide_guobu:true,tab_hide_double12:true,tab_hide_fliggy:true,tab_hide_chuanda:true,tab_hide_jujia:true,tab_hide_meishi:true,tab_hide_shuma:true,tab_hide_xinpin:true,tab_hide_yundong:true,tab_hide_meizhuang:true,tab_hide_huwai:true,tab_hide_muying:true,tab_hide_qiche:true,tab_hide_yuanchandi:true,tab_hide_chongwu:true,mine_hide_coupon_card:true,tab_hide_shepin:true,tab_hide_chaowan:true,tab_hide_shuangdan:true,homePromoCards:true,homeRecommend:true,homeMallFeed:true,aiLuckyFloat:true,mineLittleLuck:true,mineGiftCard:true,mineCalendar:true
+#!arguments-desc=forceRedirect 控制微信普通外链，默认 true 跳过确认页，填 false 保留原页面并通过通知打开。支付宝链接仍需点按通知。请只打开可信链接。\n优酷、淘宝和瑞幸的开关默认按原作者设置，true 隐藏，false 恢复。优酷可在「我的」内调节。\n淘宝 hide_home_icon_bar 控制首页图标栏，tab_hide_* 控制顶栏，mine_hide_coupon_card 控制领券卡片。\nhomePromoCards:首页-中部促销三卡片\nhomeRecommend:首页-人气推荐\nhomeMallFeed:首页-底部商品瀑布流\naiLuckyFloat:全局-AI Lucky 悬浮球\nmineLittleLuck:我的-我的小幸运\nmineGiftCard:我的-礼品卡\nmineCalendar:我的-咖啡日历
+#!desc=Reddit、虎扑、航旅纵横、知乎、得物、闲鱼、爱奇艺、小红书、酷安、微信公众号、微博、网易邮箱大师、拼多多、夸克、京东、高德地图、滴滴、百度网盘、12306、Keep、QQ音乐、Soul、大麦、淘宝、优酷、菜鸟、瑞幸咖啡、飞猪旅行、同花顺、永辉线上超市、山姆会员商店的去广告及界面精简模块，另含微信外部链接解锁。
 
+# 优酷、菜鸟、瑞幸咖啡和淘宝改编自杏九（github.com/xingjiu29）。菜鸟不接管支付宝通用网关。
 [Rule]
 # 航旅纵横
 URL-REGEX,"^https?:\/\/(discardrp|startup)\.umetrip\.com\/gateway\/api\/umetrip\/native",REJECT
@@ -88,18 +89,144 @@ IP-CIDR,47.243.147.125/32,REJECT,no-resolve
 IP-CIDR,120.27.235.201/32,REJECT,no-resolve
 IP-CIDR,121.196.197.147/32,REJECT,no-resolve
 
-# 淘宝
-DOMAIN,adashx.m.taobao.com,REJECT
-DOMAIN,ossgw.alicdn.com,REJECT
-DOMAIN,ems.youku.com,REJECT
-DOMAIN,hudong.alicdn.com,REJECT
-DOMAIN,h-adashx.ut.taobao.com,REJECT
-DOMAIN,ut.taobao.com,REJECT
-
 # 永辉线上超市
 URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_screen-[^\/?]+(?:\?.*)?$",REJECT
 
+# 淘宝
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,poplayer.template.alibaba.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,trade-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,waimai-guide.ele.me),(PROTOCOL,QUIC)),REJECT
+AND,((PROTOCOL,QUIC),(OR,((IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,203.119.0.0/16,no-resolve),(IP-CIDR,106.11.0.0/16,no-resolve),(IP-CIDR,140.205.0.0/16,no-resolve)))),REJECT
+AND,((DEST-PORT,443),(PROTOCOL,TCP),(NOT,((PROTOCOL,HTTPS))),(OR,((IP-CIDR,59.82.0.0/16,no-resolve),(IP-CIDR,203.119.0.0/16,no-resolve),(IP-CIDR,106.11.0.0/16,no-resolve),(IP-CIDR,140.205.0.0/16,no-resolve)))),REJECT
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,ossgw.alicdn.com,DIRECT
+DOMAIN,hudong.alicdn.com,DIRECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN,adashbc.ut.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,mtl.alibaba-inc.com,REJECT
+
+# 优酷
+DOMAIN,amdc.m.youku.com,REJECT
+DOMAIN,msgacs.youku.com,REJECT
+IP-CIDR,203.119.169.134/32,REJECT,no-resolve
+IP-CIDR,203.119.169.225/32,REJECT,no-resolve
+IP-CIDR,39.98.22.144/32,REJECT,no-resolve
+IP-CIDR,203.119.191.219/32,REJECT,no-resolve
+IP-CIDR,203.119.169.70/32,REJECT,no-resolve
+IP-CIDR,11.165.222.230/32,REJECT,no-resolve
+IP-CIDR6,2408:4001:f00::19e/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::1f2/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::c6/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f00::bc/128,REJECT,no-resolve
+IP-CIDR6,2408:4001:f10::fe/128,REJECT,no-resolve
+IP-CIDR,59.82.113.219/32,REJECT,no-resolve
+IP-CIDR,59.82.113.10/32,REJECT,no-resolve
+AND,((PROTOCOL,UDP),(DOMAIN,youku-acs.m.taobao.com)),REJECT
+AND,((PROTOCOL,UDP),(DOMAIN,acs.youku.com)),REJECT
+AND,((PROTOCOL,UDP),(DOMAIN,acs.youkuplay.com)),REJECT
+AND,((DEST-PORT,80),(DOMAIN,youku-acs.m.taobao.com)),REJECT
+AND,((DEST-PORT,80),(DOMAIN,acs.youku.com)),REJECT
+AND,((DEST-PORT,80),(DOMAIN,acs.youkuplay.com)),REJECT
+DOMAIN,adx-core.youku.com,REJECT
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,cad.youku.com,REJECT
+DOMAIN,ykad-data.youku.com,REJECT
+DOMAIN,youku-dsp-cdn.youku.com,REJECT
+DOMAIN,youku-crm-product.youku.com,REJECT
+DOMAIN-SUFFIX,atm.youku.com,REJECT
+DOMAIN-SUFFIX,innoads.cn,REJECT
+DOMAIN-SUFFIX,yunxish.com,REJECT
+DOMAIN,cpc-service-square.iggrowth.cn,REJECT
+DOMAIN,cap-rta-toc.wldmarket.com,REJECT
+DOMAIN,v2.reachmax.cn,REJECT
+DOMAIN,tk2.vlion.cn,REJECT
+DOMAIN,sdk.1rtb.net,REJECT
+DOMAIN,sdk-log.partner.sm.cn,REJECT
+DOMAIN,impdsp.meituan.com,REJECT
+DOMAIN,clickdsp.meituan.com,REJECT
+DOMAIN,t-dsp.pinduoduo.com,REJECT
+DOMAIN,origin-api.vryfh.top,REJECT
+DOMAIN,rcv.aiclk.com,REJECT
+DOMAIN,yktd.m.cn.miaozhen.com,REJECT
+DOMAIN,pyk.in-neo.cn,REJECT
+
+# 菜鸟
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,cn-acs.m.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,e2e-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,netflow-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,netflow-reply-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,home-bff-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,nbpushcenter-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,cnactivitycenter-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,cn-lde-mtop.cainiao.com)),REJECT-NO-DROP
+AND,((PROTOCOL,UDP),(DEST-PORT,443),(DOMAIN,acs-m.conso.cainiao.com)),REJECT-NO-DROP
+DOMAIN-SUFFIX,cainiao.com,DIRECT
+DOMAIN,guide-acs.m.taobao.com,DIRECT
+
+# 瑞幸咖啡
+DOMAIN,netmanager.lkcoffee.com,REJECT
+IP-CIDR,119.29.29.87/32,REJECT,no-resolve
+IP-CIDR,119.29.29.88/32,REJECT,no-resolve
+IP-CIDR,119.29.29.89/32,REJECT,no-resolve
+IP-CIDR,119.29.29.90/32,REJECT,no-resolve
+IP-CIDR,119.29.29.91/32,REJECT,no-resolve
+IP-CIDR,119.29.29.98/32,REJECT,no-resolve
+IP-CIDR,119.29.29.99/32,REJECT,no-resolve
+IP-CIDR,119.28.28.87/32,REJECT,no-resolve
+IP-CIDR,119.28.28.88/32,REJECT,no-resolve
+IP-CIDR,119.28.28.89/32,REJECT,no-resolve
+IP-CIDR,119.28.28.90/32,REJECT,no-resolve
+IP-CIDR,119.28.28.91/32,REJECT,no-resolve
+IP-CIDR,119.28.28.98/32,REJECT,no-resolve
+IP-CIDR,119.28.28.99/32,REJECT,no-resolve
+URL-REGEX,^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/ad\/deviceReport,REJECT
+
+[URL Rewrite]
+# 淘宝
+^https?:\/\/(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)\/amdc\/mobileDispatch\?.*appkey=21380790 - reject
+
+[Header Rewrite]
+# 淘宝
+http-request ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/ header-replace Accept-Encoding gzip
+http-request ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/ header-del available-dictionary
+http-request ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com|waimai-guide\.ele\.me)\/gw\/ header-del x-zstd
+http-request ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) header-replace Accept-Encoding gzip
+http-request ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) header-del available-dictionary
+http-request ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) header-del x-zstd
+
+# 菜鸟
+http-request ^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) header-replace Accept-Encoding gzip
+http-request ^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) header-del available-dictionary
+http-request ^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso)\.cainiao\.com\/(?:gw|h5)\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) header-del x-zstd
+http-response ^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|nbpushcenter-mtop|cnactivitycenter-mtop|cn-lde-mtop|acs-m\.conso|page)\.cainiao\.com\/|guide-acs\.m\.taobao\.com\/(?:gw|h5)\/mtop\.(?:cainiao|cnmd|com\.cainiao)\.) header-replace Alt-Svc clear
+
 [Map Local]
+# 淘宝
+^https?:\/\/poplayer\.template\.alibaba\.com\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.auge\.delivery\.private\.popup\.control\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.social\.pop\.get\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.detail\.assistant\.float\.get\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cainiao\.pickup\.xy\.query\.user\.growth\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.cnt\.netflow\.ads\.show\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
+
 # 虎扑
 (?i)^https:\/\/games\.mobileapi\.hupu\.com\/\d\/\d\.\d\.\d+\/bplapi\/reddot\/v1\/app\/getReddot data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/bbs\.mobileapi\.hupu\.com\/\d\/\d\.\d\.\d+\/(bbsallapi\/tag\/v1\/heatTag|bbsrankapi\/v1\/rating\/list) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -267,21 +394,8 @@ URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_sc
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.damai\.wireless\.home\.welcome\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.damai\.mec\.popup\.get\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
-# 淘宝
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alibaba\.advertisementservice\.getadv data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimama\.etao\.config\.query\/.+?etao_advertise data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.alimusic\.common\.mobileservice\.startinit data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.etao\.noah\.query\/.+tao_splash data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.film\.mtopadvertiseapi\.queryadvertise data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.o2o\.ad\.gateway\.get data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idle\.home\.welcome data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/(?:gw|heic)\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(?:octopus|tps)-(?:1080|1125)-\d{4}\.(?:jpg|png)_(?:1\d{3}|9\d{2})x(?:\d|1\d{3}|9\d{2})q[59]0 data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(volvo\.secondfloor\.getconfig|wireless\.home\.newface\.awesome\.get) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
 # 飞猪旅行
 # 来源：https://hub.kelee.one/plugins/TaobaoTravel_remove_ads.lpx；作者：可莉；上游日期：2026-10-02 13:57:49。
-# 开屏广告的两个接口复用合集原有规则。
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.(allresource|predict) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.tripzoo\.new\.couponlist\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.my\.recommendcard\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -518,12 +632,42 @@ http-response-jq (?i)^https:\/\/api-sams\.walmartmobile\.cn\/api\/v1\/sams\/chan
 # Soul
 Soul_移除Soul广告 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|chat-live|post)\.soulapp\.cn\/(?:chat\/limitInfo|chatroom\/chatClassifyRoomList|homepage\/diamond\/position\/info|v2\/post\/recSquare\/subTabs|v6\/planet\/config), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Soul_remove_ads.js, requires-body=true, max-size=-1, timeout=20
 
-# 淘宝
-淘宝_移除淘宝开屏广告_1 = type=http-response, pattern=(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Taobao_remove_ads.js, requires-body=true, max-size=-1, timeout=20
-淘宝_移除淘宝开屏广告_2 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com\/\w+\.json, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Taobao_remove_ads.js, requires-body=true, max-size=-1, timeout=20
-
 # 同花顺
 同花顺_移除推荐广告 = type=http-response, pattern=^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend, requires-body=true, max-size=3145728, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/app_compat.js, argument="tonghuashun", timeout=60
 
+# 淘宝
+淘宝_拦截非首页推荐 = type=http-request, pattern=^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/, requires-body=true, timeout=5, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+淘宝_首页净化 = type=http-response, pattern=^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/, requires-body=true, timeout=10, argument="hide_home_icon_bar={{{hide_home_icon_bar}}}&tab_hide_shangou={{{tab_hide_shangou}}}&tab_hide_guobu={{{tab_hide_guobu}}}&tab_hide_double12={{{tab_hide_double12}}}&tab_hide_fliggy={{{tab_hide_fliggy}}}&tab_hide_chuanda={{{tab_hide_chuanda}}}&tab_hide_jujia={{{tab_hide_jujia}}}&tab_hide_meishi={{{tab_hide_meishi}}}&tab_hide_shuma={{{tab_hide_shuma}}}&tab_hide_xinpin={{{tab_hide_xinpin}}}&tab_hide_yundong={{{tab_hide_yundong}}}&tab_hide_meizhuang={{{tab_hide_meizhuang}}}&tab_hide_huwai={{{tab_hide_huwai}}}&tab_hide_muying={{{tab_hide_muying}}}&tab_hide_qiche={{{tab_hide_qiche}}}&tab_hide_yuanchandi={{{tab_hide_yuanchandi}}}&tab_hide_chongwu={{{tab_hide_chongwu}}}&mine_hide_coupon_card={{{mine_hide_coupon_card}}}&tab_hide_shepin={{{tab_hide_shepin}}}&tab_hide_chaowan={{{tab_hide_chaowan}}}&tab_hide_shuangdan={{{tab_hide_shuangdan}}}", script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+淘宝_我的页面净化 = type=http-response, pattern=^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/, requires-body=true, timeout=10, argument="hide_home_icon_bar={{{hide_home_icon_bar}}}&tab_hide_shangou={{{tab_hide_shangou}}}&tab_hide_guobu={{{tab_hide_guobu}}}&tab_hide_double12={{{tab_hide_double12}}}&tab_hide_fliggy={{{tab_hide_fliggy}}}&tab_hide_chuanda={{{tab_hide_chuanda}}}&tab_hide_jujia={{{tab_hide_jujia}}}&tab_hide_meishi={{{tab_hide_meishi}}}&tab_hide_shuma={{{tab_hide_shuma}}}&tab_hide_xinpin={{{tab_hide_xinpin}}}&tab_hide_yundong={{{tab_hide_yundong}}}&tab_hide_meizhuang={{{tab_hide_meizhuang}}}&tab_hide_huwai={{{tab_hide_huwai}}}&tab_hide_muying={{{tab_hide_muying}}}&tab_hide_qiche={{{tab_hide_qiche}}}&tab_hide_yuanchandi={{{tab_hide_yuanchandi}}}&tab_hide_chongwu={{{tab_hide_chongwu}}}&mine_hide_coupon_card={{{mine_hide_coupon_card}}}&tab_hide_shepin={{{tab_hide_shepin}}}&tab_hide_chaowan={{{tab_hide_chaowan}}}&tab_hide_shuangdan={{{tab_hide_shuangdan}}}", script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+淘宝_搜索详情购物车与消息净化 = type=http-response, pattern=^https?:\/\/(?!acs\.m\.taobao\.com\/gw\/mtop\.relationrecommend\.wirelessrecommend\.recommend\/)(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.detail\.data\.get|taobao\.newbuy\.data\.(?:adjust|build)|trade\.order\.build|taobao\.bentley\.plugin\.account\.batch|taobao\.wireless\.amp\.imba\.sync\.rebase|taobao\.alimp\.bentley\.msg\.deliver|taobao\.shot\.resources\.load)\/, requires-body=true, timeout=15, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+淘宝_闪购净化 = type=http-response, pattern=^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/, requires-body=true, timeout=15, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+淘宝_视频角标 = type=http-response, pattern=^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.guge\.guangguang\.redpoint\/, requires-body=true, binary-body-mode=false, timeout=10, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/TaobaoBadge.js
+
+# 优酷
+优酷开关面板 = type=http-request, pattern=^https:\/\/activity\.youku\.com\/youku-clean-settings, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="tabShortDrama={{{tabShortDrama}}}&tabVip={{{tabVip}}}&tabFindMovie={{{tabFindMovie}}}&homeDramaPromo={{{homeDramaPromo}}}&homeStudyIcon={{{homeStudyIcon}}}&homeFloatBall={{{homeFloatBall}}}&homePromo={{{homePromo}}}&chTv={{{chTv}}}&chMovie={{{chMovie}}}&chComic={{{chComic}}}&chVariety={{{chVariety}}}&chChild={{{chChild}}}&chDoc={{{chDoc}}}&chJuhaokan={{{chJuhaokan}}}&chSports={{{chSports}}}&chCulture={{{chCulture}}}&chAi={{{chAi}}}&chLive={{{chLive}}}&chEnt={{{chEnt}}}&chGame={{{chGame}}}&chNews={{{chNews}}}&chZhenxiang={{{chZhenxiang}}}&chKnowledge={{{chKnowledge}}}&chLexue={{{chLexue}}}&chHealth={{{chHealth}}}&chAuto={{{chAuto}}}&chOther={{{chOther}}}&sbCoin={{{sbCoin}}}&sbBuy={{{sbBuy}}}&sbGame={{{sbGame}}}&sPreset={{{sPreset}}}&sHomeAIIcon={{{sHomeAIIcon}}}&sHomeAIBubble={{{sHomeAIBubble}}}&sResultAI={{{sResultAI}}}&sDiscover={{{sDiscover}}}&sRankList={{{sRankList}}}&sFilterMovie={{{sFilterMovie}}}&sShortVideoTab={{{sShortVideoTab}}}&sRelSearch={{{sRelSearch}}}&sRelWorks={{{sRelWorks}}}&sRelShortVideo={{{sRelShortVideo}}}&sMoreWorks={{{sMoreWorks}}}&mineHot={{{mineHot}}}&minePromo={{{minePromo}}}&mineVipBenefit={{{mineVipBenefit}}}&mineActivity={{{mineActivity}}}&mineWelfare={{{mineWelfare}}}&mineExclusiveRec={{{mineExclusiveRec}}}&mineGuessLike={{{mineGuessLike}}}&vipCoin={{{vipCoin}}}&playFreeFlow={{{playFreeFlow}}}&playVipBanner={{{playVipBanner}}}&playHighlightsTab={{{playHighlightsTab}}}&playDirectCard={{{playDirectCard}}}&playBookmark={{{playBookmark}}}&playRoleWall={{{playRoleWall}}}&playCloudMerch={{{playCloudMerch}}}&playMatchGame={{{playMatchGame}}}&playClub={{{playClub}}}&playStarCard={{{playStarCard}}}&playOtherTabs={{{playOtherTabs}}}&playBehindScenes={{{playBehindScenes}}}&playExtraClips={{{playExtraClips}}}&playRank={{{playRank}}}&playRec={{{playRec}}}&cmtNotice={{{cmtNotice}}}&cmtTopic={{{cmtTopic}}}"
+优酷云控本地下发 = type=http-request, pattern=^https?:\/\/dorangesource\.alicdn\.com\/nsyk[a-z]+\.json(\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+优酷去广告 = type=http-request, pattern=^https?:\/\/yk-ssp\.ad\.youku\.com\/(uts\/v1\/.+|unite|ui|rule|adcache|mhtmlv2|dot\/video|yk\/exp\.json)(\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+优酷弹窗拦截 = type=http-request, pattern=^https?:\/\/(un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.(xspace\.poplayer\.position\.query|xspace\.system\.layer\.query|xspace\.intelligence\.gettotalconfig\.withdebug|vip\.vserve\.dialog\.query|xmop\.strategyfacadeservice\.getcontent|vip\.onepay\.smart\.(event\.get|rule\.check))\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+优酷与菜鸟云控索引 = type=http-response, pattern=^https?:\/\/dorangesource\.alicdn\.com\/im[a-z0-9]+\.json(\?|$), requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="orange-index"
+优酷预览流去广告 = type=http-response, pattern=^https?:\/\/ups\.youku\.com\/ups\/qget\.json(\?|$), requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+优酷去前贴片与内嵌广告 = type=http-response, pattern=^https?:\/\/(un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get)\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js
+优酷底栏净化 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.haidai\.lantern\.appconfig\.get\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="tabShortDrama={{{tabShortDrama}}}&tabVip={{{tabVip}}}&tabFindMovie={{{tabFindMovie}}}"
+优酷首页净化 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.columbus\.home\.(query|feed|module)\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="homeDramaPromo={{{homeDramaPromo}}}&homeStudyIcon={{{homeStudyIcon}}}&homeFloatBall={{{homeFloatBall}}}&homePromo={{{homePromo}}}&chTv={{{chTv}}}&chMovie={{{chMovie}}}&chComic={{{chComic}}}&chVariety={{{chVariety}}}&chChild={{{chChild}}}&chDoc={{{chDoc}}}&chJuhaokan={{{chJuhaokan}}}&chSports={{{chSports}}}&chCulture={{{chCulture}}}&chAi={{{chAi}}}&chLive={{{chLive}}}&chEnt={{{chEnt}}}&chGame={{{chGame}}}&chNews={{{chNews}}}&chZhenxiang={{{chZhenxiang}}}&chKnowledge={{{chKnowledge}}}&chLexue={{{chLexue}}}&chHealth={{{chHealth}}}&chAuto={{{chAuto}}}&chOther={{{chOther}}}"
+优酷我的与侧边栏 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.columbus\.uc\.query\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="sbCoin={{{sbCoin}}}&sbBuy={{{sbBuy}}}&sbGame={{{sbGame}}}&mineHot={{{mineHot}}}&minePromo={{{minePromo}}}&mineVipBenefit={{{mineVipBenefit}}}&mineActivity={{{mineActivity}}}&mineWelfare={{{mineWelfare}}}&mineExclusiveRec={{{mineExclusiveRec}}}&mineGuessLike={{{mineGuessLike}}}"
+优酷搜索净化 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(mtop\.youku\.soku\.yksearch|mtop\.youku\.soku\.common\.homeaientrance\.gethit|mtop\.relationrecommend\.wirelessrecommend\.recommend)\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="sPreset={{{sPreset}}}&sHomeAIIcon={{{sHomeAIIcon}}}&sHomeAIBubble={{{sHomeAIBubble}}}&sResultAI={{{sResultAI}}}&sDiscover={{{sDiscover}}}&sRankList={{{sRankList}}}&sFilterMovie={{{sFilterMovie}}}&sShortVideoTab={{{sShortVideoTab}}}&sRelSearch={{{sRelSearch}}}&sRelWorks={{{sRelWorks}}}&sRelShortVideo={{{sRelShortVideo}}}&sMoreWorks={{{sMoreWorks}}}"
+优酷播放与会员净化 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(mtop\.youku\.xspace\.play\.position\.preload\.query|mtop\.youku\.columbus\.gateway\.new\.execute)\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="vipCoin={{{vipCoin}}}&playFreeFlow={{{playFreeFlow}}}&playVipBanner={{{playVipBanner}}}&playHighlightsTab={{{playHighlightsTab}}}&playDirectCard={{{playDirectCard}}}&playBookmark={{{playBookmark}}}&playRoleWall={{{playRoleWall}}}&playCloudMerch={{{playCloudMerch}}}&playMatchGame={{{playMatchGame}}}&playClub={{{playClub}}}&playStarCard={{{playStarCard}}}&playOtherTabs={{{playOtherTabs}}}&playBehindScenes={{{playBehindScenes}}}&playExtraClips={{{playExtraClips}}}&playRank={{{playRank}}}&playRec={{{playRec}}}"
+优酷讨论区净化 = type=http-response, pattern=^https:\/\/(youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.columbus\.ycp\.query\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cmtNotice={{{cmtNotice}}}&cmtTopic={{{cmtTopic}}}"
+
+# 菜鸟
+菜鸟云控本地下发 = type=http-request, pattern=^https?:\/\/dorangesource\.alicdn\.com\/nscn[a-z]+\.json(\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cainiao"
+菜鸟拦截信息流与浮窗上报 = type=http-request, pattern=^https?:\/\/(netflow-mtop\.cainiao\.com|netflow-reply-mtop\.cainiao\.com|home-bff-mtop\.cainiao\.com|nbpushcenter-mtop\.cainiao\.com|cnactivitycenter-mtop\.cainiao\.com|cn-acs\.m\.cainiao\.com|acs-m\.conso\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(gw|h5)\/(mtop\.cainiao\.guoguo\.nbnetflow\.ads\.index(\.cn)?|mtop\.cainiao\.adx\.flyad\.getad(\.cn)?|mtop\.cainiao\.pubaccount\.daily\.task\.activity\.task\.query(\.cn)?|mtop\.cainiao\.tdwxgateway\.common\.official\.follow\.guide(\.cn)?|mtop\.cainiao\.tdwxgateway\.feedback\.batch\.query\.info\.v2(\.cn)?|mtop\.cainiao\.tdwxgateway\.notify\.recommend(\.cn)?|mtop\.cainiao\.tdwxgateway\.longquan\.getresourcecontent(\.cn)?|mtop\.com\.cainiao\.longquan\.place\.getpageresourcecontent(\.cn)?|mtop\.cainiao\.tdbuyer\.query\.alipay\.notify\.msg\.template\.subscribe(\.cn)?|mtop\.cainiao\.adkeyword\.get(\.cn)?|mtop\.cainiao\.tdbuyer\.agent\.activity\.title\.config(\.cn)?|mtop\.cainiao\.app\.home\.v90\.bottom\.area(\.cn)?|mtop\.cainiao\.school\.homedelivery\.app\.home\.entry\.bubble(\.cn)?|mtop\.cainiao\.pickup\.business\.alipay\.user\.growth\.feeds\.query(\.cn)?|mtop\.cainiao\.pickup\.popup\.getnextpopupforalipay(\.cn)?|mtop\.cnmd\.pickup\.ads\.(show\.queryadvertisement|reply\.replyexpose\.batch)|mtop\.cainiao\.app\.home\.tabbar\.marketing\.get(\.cn)?|mtop\.cainiao\.nbpushcenter\.package\.homepage\.pop(\.cn)?|mtop\.cnactivitycenter\.feedsactivity\.queryexpandprogress(\.cn)?|mtop\.cainiao\.tdbuyer\.user\.vip88\.guide\.material\.get(\.cn)?|mtop\.cainiao\.(guoguo\.(tdwxgateway\.)?ads\.(expose\.mreply|expose\.reply|click\.reply|close\.reply)|global\.cngcf\.ads\.expose\.mreply)(\.cn)?)\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cainiao"
+菜鸟拦截寄件与详情黑名单广告位 = type=http-request, pattern=^https?:\/\/(?:cn-acs\.m\.cainiao\.com\/(?:gw|h5)\/mtop\.cainiao\.guoguo\.tdwxgateway\.ads\.show(?:\.cn)?\/.*(?:%22|")pit(?:%22|")(?:%3A|:)(?:%22|")(?:629|690|1140|1235|1471|1852|1856|1933|1938|2008|2069|2241|2288|2364|2461|2656|2660|2740|2741|2748|2787|2788|2794|2823|2832|2833)(?:%22|")|(?:netflow-mtop\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(?:gw|h5)\/mtop\.cainiao\.guoguo\.nbnetflow\.ads\.show(?:\.login)?(?:\.cn)?\/.*(?:%22|")pit(?:%22|")(?:%3A|:)(?:%22|")(?:10|52|177|205|328|366|469|481|498|615|618|629|690|894|899|958|1018|1028|1137|1140|1162|1235|1273|1275|1308|1332|1354|1371|1372|1391|1431|1471|1498|1555|1562|1788|1827|1852|1856|1893|1933|1938|2008|2069|2090|2114|2115|2117|2121|2125|2163|2166|2189|2190|2241|2253|2260|2288|2351|2364|2373|2415|2461|2466|2467|2468|2485|2491|2506|2575|2621|2656|2660|2714|2719|2721|2740|2741|2748|2756|2787|2788|2794|2823|2832|2833)(?:%22|")), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cainiao"
+菜鸟全场景去广告与净化 = type=http-response, pattern=^https?:\/\/(cn-acs\.m\.cainiao\.com|e2e-mtop\.cainiao\.com|netflow-mtop\.cainiao\.com|home-bff-mtop\.cainiao\.com|cn-lde-mtop\.cainiao\.com|acs-m\.conso\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(gw|h5)\/(mtop\.cainiao\.guoguo\.nbnetflow\.ads\.(mshow|show(\.login)?|batch\.show(\.v2)?)(\.cn)?|mtop\.cainiao\.guoguo\.tdwxgateway\.ads\.show(\.cn)?|mtop\.cainiao\.global\.cngcf\.(nbnetflow\.(customer\.)?ads\.m?show|poplayer\.pull|ad\.render)(\.cn)?|mtop\.cainiao\.pickup\.alipay\.yz(\.tabthree)?\.resource\.home\.(header|footer)(\.cn)?|mtop\.cainiao\.app\.e2e\.engine\.page\.fetch(\.cn)?|mtop\.cainiao\.bff\.engine\.home\.main(\.cn)?|mtop\.cainiao\.tdbuyer\.cvr\.user\.strategy(\.cn)?|mtop\.cainiao\.tdservicedisplay\.service\.list\.discount(\.cn)?|mtop\.cainiao\.tdbuyer\.cusmer\.group\.international\.get\.global(\.cn)?|mtop\.cainiao\.lde\.detail\.ordercode\.mailno\.rescode\.get(\.cn)?)\/, requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cainiao"
+菜鸟寄件页AI与营销模块净化 = type=http-response, pattern=^https?:\/\/page\.cainiao\.com\/mcn\/union-post(\/index\.html)?(\?|#|$), requires-body=true, max-size=-1, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/Alibaba.js, argument="cainiao"
+
+# 瑞幸咖啡
+瑞幸咖啡登录态同步 = type=http-request, pattern=^https?:\/\/capi\.lkcoffee\.com\/resource\/m\/(?:sys\/(?:(?:homePage|menu)\/contactor\/modules|(?:homePage\/)?common\/modules)|user\/alipay\/), requires-body=true, max-size=-1, timeout=5, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/LuckinCoffee.js
+瑞幸咖啡净化 = type=http-response, pattern=^https?:\/\/(?:e?capi|capisk)\.lkcoffee\.com\/resource\/(m\/(gatekeeper\/batchmodulecontrol|sys\/(config\/value|app\/(adposNew|carousel)|(homePage|menu)\/contactor\/modules|(homePage\/)?common\/modules|visual\/effect\/modules|base\/myLittleLuck)|aigc\/showAIButton|eorder\/product\/popHomepageFeedList|activity\/newDormantUser|promotion\/giftCard\/topPage|growUp\/calendarList)|core\/(v3\/product\/menuAdditional|v2\/menu\/recommenderScene)|user\/task\/taskMenuPushBar|seckill\/ar\/campaignBaseInfo)(\?|$), requires-body=true, max-size=-1, timeout=10, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Xingjiu/LuckinCoffee.js, argument="homePromoCards={{{homePromoCards}}}&homeRecommend={{{homeRecommend}}}&homeMallFeed={{{homeMallFeed}}}&aiLuckyFloat={{{aiLuckyFloat}}}&mineLittleLuck={{{mineLittleLuck}}}&mineGiftCard={{{mineGiftCard}}}&mineCalendar={{{mineCalendar}}}"
+
 [MITM]
-hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, bbs.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, m-cloud.zhihu.com, api.zhihu.com, www.zhihu.com, page-info.zhihu.com, zhida.zhihu.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, -i.vip.iqiyi.com, *.iqiyi.com, ci.xiaohongshu.com, edith.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, www.xiaohongshu.com, api.coolapk.com, mp.weixin.qq.com, weixin110.qq.com, security.wechat.com, *.weibo.cn, *.weibo.com, weibo.com, appconf.mail.163.com, dashi.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, stars.shuqireader.com, api.m.jd.com, m5.amap.com, ai.amap.com, m5-zb.amap.com, center.amap.com, sns.amap.com, info.amap.com, as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api*.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, chat-live.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn
+hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, bbs.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, m-cloud.zhihu.com, api.zhihu.com, www.zhihu.com, page-info.zhihu.com, zhida.zhihu.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, -i.vip.iqiyi.com, *.iqiyi.com, ci.xiaohongshu.com, edith.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, www.xiaohongshu.com, api.coolapk.com, mp.weixin.qq.com, weixin110.qq.com, security.wechat.com, *.weibo.cn, *.weibo.com, weibo.com, appconf.mail.163.com, dashi.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, stars.shuqireader.com, api.m.jd.com, m5.amap.com, ai.amap.com, m5-zb.amap.com, center.amap.com, sns.amap.com, info.amap.com, as.xiaojukeji.com, conf.diditaxi.com.cn, common.diditaxi.com.cn, res.xiaojukeji.com, api.udache.com, daijia.kuaidadi.com, htwkop-st.xiaojukeji.com, htwkop.xiaojukeji.com, freight.xiaojukeji.com, poi.map.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api*.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn, acs.m.taobao.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, chat-live.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn, yk-ssp.ad.youku.com, ups.youku.com, un-acs.youku.com, youku-acs.m.taobao.com, acs.youkuplay.com, acs.youku.com, dorangesource.alicdn.com, activity.youku.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, netflow-mtop.cainiao.com, netflow-reply-mtop.cainiao.com, home-bff-mtop.cainiao.com, nbpushcenter-mtop.cainiao.com, cnactivitycenter-mtop.cainiao.com, cn-lde-mtop.cainiao.com, acs-m.conso.cainiao.com, page.cainiao.com, capi.lkcoffee.com, capisk.lkcoffee.com, ecapi.lkcoffee.com, trade-acs.m.taobao.com, waimai-guide.ele.me

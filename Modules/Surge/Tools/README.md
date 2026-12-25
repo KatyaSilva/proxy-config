@@ -6,7 +6,7 @@
 node Modules/Surge/Tools/kelee.mjs
 ```
 
-工具从[可莉插件中心](https://hub.kelee.one/)查找虎扑、小红书、微博、拼多多、京东、Soul 和淘宝的插件，再读取各插件声明的 JS 地址。遇到 HTTP 403 时，如本机装有 `ego-browser`，工具会用 Loon 请求头重试。
+工具从[可莉插件中心](https://hub.kelee.one/)查找虎扑、小红书、微博、拼多多、京东和 Soul的插件，再读取各插件声明的 JS 地址。遇到 HTTP 403 时，如本机装有 `ego-browser`，工具会用 Loon 请求头重试。
 
 - **新站**比对插件规则和 JS 原文。比对基准是 [2026-12-12 的上游摘要](kelee-baseline.json)，Surge 适配代码不参与哈希比较。
 - **旧站参考**只在新站源码无法核实时列出。返回网页、需要授权或下载失败时，保留上次有效文件。
