@@ -4,52 +4,26 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const root = path.resolve(__dirname, '../..');
-const base = 'https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/';
-const mod = fs.readFileSync(path.join(root, 'App_remove_ads.sgmodule'), 'utf8');
-const rules = mod.split('\n').filter(l => /^[^#;\s].*script-path=/.test(l)).map(line => ({
-  name: line.split(' = ')[0],
-  url: line.match(/script-path=([^,\s]+)/)[1],
-  match: new RegExp(line.match(/pattern=(?:\(\?i\))?([^,]+)/)[1], line.includes('pattern=(?i)') ? 'i' : ''),
-}));
+const { scripts, run, matching } = require('./collection.cjs');
 
-function source(url) {
-  assert.ok(url.startsWith(base + 'Scripts/'), 'Unexpected download path ' + url);
-  return fs.readFileSync(path.join(root, url.slice(base.length)), 'utf8');
-}
-
-test('Every app script resolves to a repository file without a legacy KeLee dependency', () => {
-  for (const [app, count] of Object.entries({ 虎扑: 4, 小红书: 12, 微博: 20, 拼多多: 1, 京东: 1, Soul: 1, 淘宝: 6 })) {
-    assert.equal(rules.filter(r => r.name.startsWith(app + '_')).length, count, app);
+test('All referenced scripts are in the repository and compile without legacy dependencies', () => {
+  const files = new Set(scripts.map(rule => rule.file));
+  for (const app of ['虎扑', '小红书', '微博', '拼多多', '京东', 'Soul', '淘宝', '知乎', '优酷', '山姆']) {
+    assert.ok(scripts.some(rule => rule.name.startsWith(app + '_')), app);
   }
-  for (const url of new Set(rules.map(r => r.url))) {
-    const code = source(url);
+  for (const file of files) {
+    const code = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(code, /https?:\/\/kelee\.one\/Resource\//);
-    new vm.Script(code, { filename: url });
+    new vm.Script(code, { filename: path.basename(file) });
   }
 });
-
-function run(url, input, status = 200) {
-  const matches = rules.filter(r => r.match.test(url));
-  assert.equal(matches.length, 1, url);
-  const calls = [];
-  const body = typeof input === 'string' ? input : JSON.stringify(input);
-  vm.runInNewContext(source(matches[0].url), {
-    $request: { url, method: 'GET' },
-    $response: { status, body },
-    $persistentStore: { read: () => null, write: () => true },
-    $done: result => calls.push(JSON.parse(JSON.stringify(result))),
-  }, { timeout: 1000 });
-  assert.equal(calls.length, 1, url);
-  return calls[0];
-}
 
 const hupu = 'https://games.mobileapi.hupu.com/1/1.2.34/buffer/hotList';
 const red = 'https://rec.xiaohongshu.com/api/sns/v6/homefeed?cursor=demo';
 const weibo = 'https://sdkapp.uve.weibo.com/interface/sdk/sdkad.php';
 const pdd = 'https://m.pinduoduo.net/mdkd/package?from_app_scan=1';
 const jd = 'https://api.m.jd.com/client.action?functionId=';
-const soul = 'https://api-user.soulapp.cn/homepage/diamond/position/info';
+const soul = 'https://api-user.soulapp.cn/chat/limitInfo';
 const taobao = 'https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.newface.awesome.get/1.0/';
 
 test('Hupu and Xiaohongshu filter promotions and preserve feed items', () => {
@@ -69,30 +43,34 @@ test('Weibo handles the SDK trailing OK and ordinary preload JSON separately', (
   assert.equal(JSON.parse(preload.body).ads[0].display_duration, 0);
 });
 
-test('JD keeps the order and delivery status, Soul keeps unrelated services', () => {
+test('JD keeps delivery status and native tabs, Soul only changes the private chat limit', () => {
   const floors = [{ mId: 'jdDeliveryBanner' }, { mId: 'status', id: 'demo' }];
   assert.deepEqual(JSON.parse(run(jd + 'deliverLayer', { floors, order: 9 }).body), { floors: [floors[1]], order: 9 });
-  const data = [{ code: 'SHOP' }, { code: 'OTHER' }];
-  assert.deepEqual(JSON.parse(run(soul, { data }).body), { data: [data[1]] });
+  const home = { floorList: [{ type: 'topRotate' }, { type: 'bottomXview' }, { type: 'recommend' }], webViewFloorList: [1] };
+  assert.deepEqual(JSON.parse(run(jd + 'welcomeHome', home).body), { ...home, floorList: [home.floorList[0], home.floorList[2]] });
+  const data = { limit: true, quota: 1, other: [{ code: 'SHOP' }] };
+  assert.deepEqual(JSON.parse(run(soul, { data }).body), { data: { ...data, limit: false } });
+  for (const body of [{ data: { limit: false } }, { data: { limit: 'unknown' } }, { success: false, data }]) {
+    assert.deepEqual(run(soul, body), {});
+  }
+  assert.equal(matching('https://api-user.soulapp.cn/homepage/diamond/position/info').length, 0);
 });
 
-test('Taobao blocks splash and poplayer with local JSON and strips home popups', () => {
-  const local = mod.split('[Map Local]')[1].split('[Body Rewrite]')[0].split('\n')
-    .filter(l => l.startsWith('^')).map(l => l.split(' data-type='));
-  for (const url of ['https://poplayer.template.alibaba.com/demo.json',
-    'https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.splash.awesome.get/1.0/']) {
-    const matched = local.filter(([pattern]) => new RegExp(pattern).test(url));
-    assert.equal(matched.length, 1);
-    assert.match(matched[0][1], /text data="\{\}" status-code=200/);
-  }
-  const data = { containers: { home: { base: { homePagePopDatas: [1], keep: 42 } } } };
+test('Taobao only filters marketing in the home sections and retains category icons', () => {
+  const splash = 'https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.splash.awesome.get/1.0/';
+  assert.match(matching(splash)[0].line, /data-type=text data="\{\}" status-code=200/);
+  const keep = [{ sectionBizCode: 'kingkong' }, { sectionBizCode: 'categorytab' }, { sectionBizCode: 'new_feature' }];
+  const base = { homePagePopDatas: [1], keep: 42, sections: [...keep, { sectionBizCode: 'ad_slot' },
+    { args: { utLogMapEdge: { x_ad: '1' } } }] };
+  const data = { containers: { home: { base } } };
   assert.deepEqual(JSON.parse(run(taobao, { data }).body).data.containers.home.base,
-    { homePagePopDatas: [], keep: 42 });
+    { homePagePopDatas: [], keep: 42, sections: keep });
+  assert.equal(matching('https://poplayer.template.alibaba.com/demo.json').length, 0);
 });
 
 test('Pinduoduo keeps its own JS, pickup data, surrounding HTML and escaped script text', () => {
   const chunk = 'https://pfile.pddpic.com/mdkd/mdkd/_next/static/chunks/9410-b8806e870a26db7d.js';
-  const keep = [{ key: 'fastBindCMobilePreCheck' }, { key: 'queryStationPackageInfo', text: '</script>' }];
+  const keep = [{ key: 'unknownPackageAction' }, { key: 'fastBindCMobilePreCheck' }, { key: 'queryStationPackageInfo', text: '</script>' }];
   const payload = { props: { pageProps: { serverData: [...keep, { key: 'recommendGoods' }] } } };
   const html = '<div>before<div class="index_gif-container_x"><div>ad</div></div>after</div>' +
     '<script src="' + chunk + '"></script><script id="__NEXT_DATA__" type="application/json">' +
@@ -108,9 +86,54 @@ test('Pinduoduo keeps its own JS, pickup data, surrounding HTML and escaped scri
 test('Failures, malformed payloads and unrecognized pickup pages pass through once', () => {
   for (const url of [hupu, red, weibo, pdd, jd + 'start', soul, taobao]) {
     for (const bad of ['', 'bad json', '<html>error</html>']) assert.deepEqual(run(url, bad), {});
-    assert.deepEqual(run(url, { data: {}, result: {} }, 503), {});
+    assert.deepEqual(run(url, { data: {}, result: {} }, { status: 503 }), {});
   }
   const unknown = '<script id="__NEXT_DATA__">{"props":{"pageProps":{"serverData":[{"key":"delivery"}]}}}</script>';
   assert.deepEqual(run(pdd, unknown), {});
   assert.deepEqual(run(pdd, '<div>keep</div><script>var label = "index_gif-container"</script>'), {});
+});
+
+test('Xiaohongshu keeps organic feeds, identifiers, recommendations and original save permissions', () => {
+  const normal = [{ model_type: 'live_v2' }, { model_type: 'note', has_related_goods: true, card_icon: 2 },
+    { note_attributes: ['goods'], related_ques: {} }, { model_type: 'future' }, null];
+  assert.deepEqual(JSON.parse(run(red, { data: [...normal, { ads_info: {} }] }).body), { data: normal });
+  const root = 'https://edith.xiaohongshu.com/api/sns/';
+  const note = { id: '1', red_id: 'user', function_switch: [{ enable: false }], media_save_config: { disable_save: true },
+    share_info: { function_entries: [{ type: 'share' }] } };
+  const input = { data: [{ note_list: [note] }] };
+  for (const endpoint of ['v1/note/imagefeed', 'v2/note/feed']) {
+    const out = JSON.parse(run(root + endpoint, input).body).data[0].note_list;
+    assert.deepEqual(out, [{ ...note, media_save_config: { disable_save: true, disable_watermark: true } }]);
+  }
+  assert.deepEqual(run(root + 'v4/followfeed', { data: { items: [{ recommend_reason: 'recommend_user' }] } }), {});
+  assert.deepEqual(JSON.parse(run(root + 'v2/system_service/splash_config', { data: { ads_groups: [1], theme: 'keep' } }).body),
+    { data: { ads_groups: [], theme: 'keep' } });
+  assert.equal(matching('https://ci.xiaohongshu.com/system_config/watermark?a=1').length, 1);
+});
+
+test('Xiaohongshu video, Live Photo and comment save URLs match only their own media IDs', () => {
+  const store = new Map();
+  const url = 'https://edith.xiaohongshu.com/api/sns/';
+  const call = (path, data) => run(url + path, { data }, { store });
+  const media = src => ({ stream: { h265: [{ master_url: 'https://example.org/' + src }] } });
+  const item = { id: 'v', video_info_v2: { media: media('video') },
+    images_list: [{ live_photo_file_id: 'v', live_photo: { media: media('photo') } }] };
+  assert.deepEqual(call('v4/note/videofeed', [item]), {});
+  assert.deepEqual(call('v5/note/comment/list', { comments: [{ red_id: 'abc', sub_comments: [{ pictures: [
+    { video_id: 'v', video_info: JSON.stringify(media('comment')) }] }] }] }), {});
+  const video = { note_id: 'v', download_url: 'server' };
+  assert.equal(JSON.parse(call('v10/note/video/save', video).body).data.download_url, 'https://example.org/video');
+  assert.deepEqual(call('v10/note/video/save', { ...video, note_id: 'other' }), {});
+  assert.deepEqual(call('v10/note/video/save', { ...video, disable: true }), {});
+  const photo = call('v1/note/live_photo/save', { datas: [{ file_id: 'v', url: 'server' }] });
+  assert.equal(JSON.parse(photo.body).data.datas[0].url, 'https://example.org/photo');
+  const comment = call('v1/interaction/comment/video/download', { video: { video_id: 'v', video_url: 'server' } });
+  assert.equal(JSON.parse(comment.body).data.video.video_url, 'https://example.org/comment');
+});
+
+test('Weibo removes marked ads while keeping normal feeds, votes, avatars and follow controls', () => {
+  const url = 'https://api.weibo.cn/2/statuses/container_timeline?count=20';
+  const normal = { data: { avatar: 'photo', follow_button: 1, vote: {}, text: '谈论广告', promotion: { type: 'read' } } };
+  const cards = [normal, { data: { mblogtypename: '广告' } }, { data: { promotion: { recommend: '热推' } } }];
+  assert.deepEqual(JSON.parse(run(url, { statuses: cards, next_cursor: 30 }).body), { statuses: [normal], next_cursor: 30 });
 });

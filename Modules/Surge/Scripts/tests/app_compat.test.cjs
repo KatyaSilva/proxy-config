@@ -8,20 +8,20 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'app_compat.js'), 'utf
 function run(mode, { headers = {}, body } = {}) {
   const results = [];
   vm.runInNewContext(source, {
-    $argument: mode,
-    $request: { headers },
-    $response: { body },
+    $request: { headers, url: 'https://' + ({ umetrip: 'home.umetrip.com', '12306': 'mobile.12306.cn',
+      tonghuashun: 'recommend.10jqka.com.cn' }[mode] || 'unknown.example') + '/' },
+    $response: { body, status: 200 },
     $done: (result) => results.push(JSON.parse(JSON.stringify(result))),
   }, { timeout: 1000 });
   assert.equal(results.length, 1, '$done must be called once');
   return results[0];
 }
 
-test('12306 blocks only the five configured advertising operations', () => {
-  const operations = ['integration.activityBanner', 'memberInfo.getMemberQa',
-    'newHomePage.initData', 'newHomePageBussData', 'paySuccBuss.bussEntryShow'];
-  for (const operation of operations) {
-    assert.deepEqual(run('12306', { headers: { 'Operation-Type': 'com.cars.otsmobile.' + operation } }), { abort: true });
+test('12306 blocks the activity banner and preserves home, membership and payment operations', () => {
+  assert.deepEqual(run('12306', { headers: { 'Operation-Type': 'com.cars.otsmobile.integration.activityBanner' } }), { abort: true });
+  for (const operation of ['memberInfo.getMemberQa', 'newHomePage.initData', 'newHomePageBussData',
+    'paySuccBuss.bussEntryShow', 'integration.activityBannerMore']) {
+    assert.deepEqual(run('12306', { headers: { 'Operation-Type': 'com.cars.otsmobile.' + operation } }), {});
   }
 });
 
@@ -40,6 +40,7 @@ test('Umetrip returns a numeric HTTP status for ad identifiers', () => {
 
 test('Umetrip tolerates absent headers and preserves other operations', () => {
   assert.deepEqual(run('umetrip'), {});
+  assert.deepEqual(run('umetrip', { headers: { rpid: '10000020' } }), {});
   assert.deepEqual(run('umetrip', { headers: { Rpid: 'normal-operation' } }), {});
 });
 
@@ -67,6 +68,6 @@ test('Tonghuashun leaves no-ad pagination totals and malformed responses untouch
   }
 });
 
-test('unknown adapter mode is a no-op', () => {
+test('unknown adapter host is a no-op', () => {
   assert.deepEqual(run('unknown'), {});
 });

@@ -1,32 +1,25 @@
 (function () {
   'use strict';
-  const mode = typeof $argument === 'string' ? $argument : '';
   const request = typeof $request === 'undefined' ? {} : $request;
   const response = typeof $response === 'undefined' ? {} : $response;
 
+  const host = request.url?.match(/^https?:\/\/([^/]+)\//i)?.[1];
   function header(name) {
     const headers = request.headers || {};
     const key = Object.keys(headers).find((key) => key.toLowerCase() === name);
     return key ? String(headers[key]) : '';
   }
 
-  if (mode === 'umetrip') {
+  if (host === 'home.umetrip.com' || host === '114.115.217.129') {
     const rpid = header('rpid');
-    return $done(rpid.includes('1000002') || rpid.includes('1000019') ? { status: 404 } : {});
+    return $done(/(?:^|\D)(?:1000002|1000019)(?:\D|$)/.test(rpid) ? { status: 404 } : {});
   }
 
-  if (mode === '12306') {
-    const operations = new Set([
-      'com.cars.otsmobile.integration.activityBanner',
-      'com.cars.otsmobile.memberInfo.getMemberQa',
-      'com.cars.otsmobile.newHomePage.initData',
-      'com.cars.otsmobile.newHomePageBussData',
-      'com.cars.otsmobile.paySuccBuss.bussEntryShow',
-    ]);
-    return $done(operations.has(header('operation-type')) ? { abort: true } : {});
+  if (host === 'mobile.12306.cn') {
+    return $done(header('operation-type') === 'com.cars.otsmobile.integration.activityBanner' ? { abort: true } : {});
   }
 
-  if (mode === 'tonghuashun' && typeof response.body === 'string' && response.body) {
+  if (host === 'recommend.10jqka.com.cn' && response.status === 200 && typeof response.body === 'string' && response.body) {
     let body;
     try { body = JSON.parse(response.body); } catch (_) { return $done({}); }
     if (!body || typeof body !== 'object' || !Array.isArray(body.data)) return $done({});

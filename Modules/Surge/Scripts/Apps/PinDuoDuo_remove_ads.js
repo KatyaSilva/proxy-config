@@ -19,8 +19,7 @@ function trimRecommendations(html) {
     const props = data?.props?.pageProps;
     const rows = props?.serverData;
     if (!Array.isArray(rows) || !rows.some(row => row?.key === 'queryStationPackageInfo')) return original;
-    const pickup = rows.filter(row =>
-      row?.key === 'queryStationPackageInfo' || row?.key === 'fastBindCMobilePreCheck');
+    const pickup = rows.filter(row => row?.key !== 'recommendGoods');
     if (pickup.length === rows.length) return original;
     props.serverData = pickup;
     // JSON strings embedded in HTML must not be able to close the script element.
