@@ -1,7 +1,3 @@
-# China.list | Surge RULE-SET | DIRECT
-# 精简版，基于 2026-12-23 的 MagicRule 及后续手工核对。
-# 建议在两张表后使用 GEOIP,CN,DIRECT，最后由 FINAL 代理。
-
 # 仅匹配指定主机
 DOMAIN,account-cn.alibabacloud.com
 DOMAIN,as.smgv.cn
