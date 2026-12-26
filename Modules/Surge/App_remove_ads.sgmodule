@@ -1,6 +1,6 @@
 #!name=各软件去广告合集
-#!version=2026.12.26.3
-#!desc=Reddit、虎扑、航旅纵横、知乎、得物、闲鱼、爱奇艺、小红书、酷安、微信公众号、微博、网易邮箱大师、拼多多、夸克、京东、高德地图、滴滴、百度网盘、12306、Keep、QQ音乐、Soul、大麦、淘宝、优酷、菜鸟、瑞幸咖啡、飞猪旅行、同花顺、永辉线上超市、山姆会员商店去广告。另保留小红书强制开放下载、去水印和 Soul 私聊限制处理。
+#!version=2026.12.26.5
+#!desc=Reddit、虎扑、航旅纵横、得物、闲鱼、爱奇艺、微信公众号、网易邮箱大师、拼多多、夸克、京东、高德地图、滴滴、百度网盘、12306、Keep、QQ音乐、Soul、大麦、飞猪旅行、同花顺、永辉线上超市、山姆会员商店去广告。保留 Soul 私聊限制处理。
 
 [Rule]
 
@@ -30,34 +30,7 @@ DOMAIN,soul-ad.soulapp.cn,REJECT
 # 永辉线上超市
 URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_screen-[^\/?]+(?:\?.*)?$",REJECT
 
-# 淘宝
-DOMAIN-SUFFIX,tanx.com,REJECT
-
-# 优酷
-DOMAIN,adx-core.youku.com,REJECT
-DOMAIN,adx-open-service.youku.com,REJECT
-DOMAIN,cad.youku.com,REJECT
-DOMAIN,ykad-data.youku.com,REJECT
-DOMAIN,youku-dsp-cdn.youku.com,REJECT
-DOMAIN-SUFFIX,atm.youku.com,REJECT
-DOMAIN-SUFFIX,innoads.cn,REJECT
-DOMAIN,cap-rta-toc.wldmarket.com,REJECT
-DOMAIN,sdk.1rtb.net,REJECT
-DOMAIN,impdsp.meituan.com,REJECT
-DOMAIN,clickdsp.meituan.com,REJECT
-DOMAIN,t-dsp.pinduoduo.com,REJECT
-
 [Map Local]
-
-# 淘宝
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.taobao\.auge\.delivery\.private\.popup\.control\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
-
-# 菜鸟
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.cnt\.netflow\.ads\.show\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
-^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise\/ data-type=text data="{}" status-code=200 header="Content-Type: application/json"
 
 # 虎扑
 (?i)^https:\/\/goblin\.hupu\.com\/\d\/\d\.\d\.\d+\/interfaceAd\/getOther\/v\d data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -67,18 +40,8 @@ DOMAIN,t-dsp.pinduoduo.com,REJECT
 # 闲鱼
 (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
-# 小红书
-(?i)^https:\/\/ci\.xiaohongshu\.com\/system_config\/watermark(?:\?|$) data-type=tiny-gif status-code=200
-(?i)^https:\/\/www\.xiaohongshu\.com\/api\/marketing\/box\/trigger\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/www\.xiaohongshu\.com\/api\/sns\/v1\/ads\/resource(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
 # 微信公众号
 (?i)^https:\/\/mp\.weixin\.qq\.com\/mp\/getappmsgad(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
-# 微博
-(?i)^https:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/card\.weibo\.com\/article\/m\/aj\/uvead(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/uvead(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 # 高德地图
 (?i)^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -121,13 +84,6 @@ http-response-jq (?i)^https?:\/\/cards\.iqiyi\.com\/(?:views_home\/3\.0\/qy_home
 http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.content.resource | type) == "object" then .content.resource |= del(.cast_device_ad) else . end | if (.content.switchs.app_ad | type) == "object" then .content.switchs.app_ad |= with_entries(if (.key | IN("app_ad_enable","app_ad_duration")) then .value = 0 else . end) else . end) catch $original else . end'
 http-response-jq (?i)^https?:\/\/(kjp|t7z)\.cupid\.iqiyi\.com\/mixer\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (del(.adSlots)) catch $original else . end'
 
-# 酷安
-http-response-jq (?i)^https:\/\/api\.coolapk\.com\/v6\/feed\/detail\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.detailSponsorCard) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/api\.coolapk\.com\/v6\/feed\/replyList 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "array" then .data |= map(select(if type == "object" then (.entityTemplate == "sponsorCard" or .isAd == true) | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/api\.coolapk\.com\/v6\/main\/dataList 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "array" then .data |= map(select(if type == "object" then (.entityTemplate == "sponsorCard" or .isAd == true) | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/api\.coolapk\.com\/v6\/page\/dataList 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "array" then .data |= map(select(if type == "object" then (.entityTemplate == "sponsorCard" or .isAd == true) | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/api\.coolapk\.com\/v6\/main\/indexV8 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "array" then .data |= map(select(if type == "object" then (.entityTemplate == "sponsorCard" or .isAd == true) | not else true end)) else . end) catch $original else . end'
-
 # 网易邮箱大师
 http-response-jq (?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/config\/function\.do$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.config | type) == "array" then .data.config |= map(select(if type == "object" then (.functionName == "Function-AD") | not else true end)) else . end) catch $original else . end'
 
@@ -157,10 +113,6 @@ http-response-jq (?i)^https:\/\/api\.yonghuivip\.com\/web\/shensuan\/ad\/getAd\/
 http-response-jq ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.damai\.wireless\.home\.welcome\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.adList | type) == "array" then del(.data.adList) else . end) catch $original else . end'
 http-response-jq ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/mtop\.film\. 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= with_entries(if (.key | IN("adList","advList","preloadAdvList")) and (.value | type) == "array" then .value = [] else . end) else . end) catch $original else . end'
 
-# 瑞幸咖啡
-http-response-jq ^https?:\/\/(?:e?capi|capisk)\.lkcoffee\.com\/resource\/m\/sys\/app\/adposNew(?:\?|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if has("content") and (.busiCode == "BASE000" or .code == 1) then .content = null else . end) catch $original else . end'
-http-response-jq ^https?:\/\/(?:e?capi|capisk)\.lkcoffee\.com\/resource\/m\/sys\/(?:homePage|menu)\/contactor\/modules(?:\?|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.content | type) == "object" and .content.isPop == 1 and (.content.planCode or .content.contactPlanNo) then .content.isPop = 0 else . end) catch $original else . end'
-
 # 得物
 http-response-jq ^https?:\/\/app\.dewu\.com\/api\/v1\/app\/biz-aggregate\/order\/buyerOrderList\/agg(?:\?|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.orderList | type) == "array" then .data.orderList |= map(if type == "object" then if (.commonNoteList | type) == "array" then .commonNoteList |= map(select(if type == "object" then (.isAd == true or .type == "ad") | not else true end)) else . end else . end) else . end) catch $original else . end'
 
@@ -171,37 +123,6 @@ http-response-jq ^https?:\/\/app\.dewu\.com\/api\/v1\/app\/biz-aggregate\/order\
 
 # 航旅纵横
 航旅纵横_首页广告 = type=http-response, pattern=(?i)^https?:\/\/(114\.115\.217\.129|home\.umetrip\.com)\/gateway\/api\/umetrip\/native$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/app_compat.js?v=20261226.2, timeout=10
-
-# 知乎
-知乎_开屏与广告位 = type=http-request, pattern=^https:\/\/(?:api|www|page-info|billboard-er)\.zhihu\.com\/(?:commercial_api\/(?:launch_v2|real_time_launch_v2|real_time_second_floor_v2|real_time_pull_refresh_v2|app_float_layer|search_eggs|sdk\/prefetch|banners_v3\/[^\/?]+|(?:answer|article|question|pin)\/\d+\/bottom-v2)|ad-style-service\/request|rhea\/qa_ad_card\/[^?]+)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Zhihu.js?v=20261226.2, timeout=10
-知乎_内容广告 = type=http-response, pattern=^https:\/\/(?:api|www|page-info|billboard-er)\.zhihu\.com\/(?:(?:v\d+\/)?topstory\/(?:recommend|hot-lists?\/[^\/?]+)|search_v3|moments_v3|(?:v4\/)?questions\/\d+\/(?:feeds|answers)|v5\.1\/topics\/\d+\/feeds\/[^\/?]+|rings\/v1\/\d+\/feeds\/[^\/?]+|(?:answers|articles|pins)\/v2\/\d+|comment_v5\/[^\/?]+\/\d+\/(?:list-headers|root_comment))(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Zhihu.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-
-# 小红书
-小红书_图片和实况照片保存与去水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/note\/(?:imagefeed|live_photo\/save)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_开屏配置 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v1\/system_service\/config(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_开屏广告 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v2\/system_service\/splash_config(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_关注页广告 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/v4\/followfeed(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_评论实况照片去水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v1\/interaction\/comment\/video\/download|v5\/note\/comment\/list)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_笔记保存与去水印 = type=http-response, pattern=(?i)^https:\/\/edith\.xiaohongshu\.com\/api\/sns\/(?:v2\/note\/feed|v3\/note\/videofeed)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_首页广告 = type=http-response, pattern=(?i)^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v6\/homefeed(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_搜索广告 = type=http-response, pattern=(?i)^https:\/\/(?:edith|so)\.xiaohongshu\.com\/api\/sns\/v10\/search\/notes(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-小红书_视频下载与去水印 = type=http-response, pattern=(?i)^https:\/\/(?:edith|rec|www)\.xiaohongshu\.com\/api\/sns\/(?:v4\/note\/videofeed|v10\/note\/video\/save)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/RedPaper_remove_ads.js?v=20261226.3, requires-body=true, max-size=4194304, timeout=10
-
-# 微博
-微博_信息流广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_评论广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_详情页广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_个人主页广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_评论回复广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_时间线广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_正文广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_视频广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_消息列表广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_热门广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_timeline|finder)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_搜索广告 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/searchall(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_开屏预加载广告 = type=http-response, pattern=(?i)^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_开屏投放广告 = type=http-response, pattern=(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-微博_开屏缓存广告 = type=http-response, pattern=(?i)^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
 # 拼多多
 拼多多_扫码取件页推广 = type=http-response, pattern=(?i)^https:\/\/m\.pinduoduo\.net\/mdkd\/package\?from_app_scan, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/PinDuoDuo_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
@@ -218,19 +139,6 @@ Soul_私聊限制处理 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|
 # 同花顺
 同花顺_推荐广告 = type=http-response, pattern=^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/app_compat.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
-# 淘宝
-淘宝_首页广告 = type=http-response, pattern=^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-
-# 优酷
-优酷_广告请求 = type=http-request, pattern=^https?:\/\/yk-ssp\.ad\.youku\.com\/(uts\/v1\/.+|unite|ui|rule|adcache|mhtmlv2|dot\/video|yk\/exp\.json)(\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, timeout=10
-优酷_预览广告 = type=http-response, pattern=^https?:\/\/ups\.youku\.com\/ups\/qget\.json(\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-优酷_前贴片与内嵌广告 = type=http-response, pattern=^https?:\/\/(un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/(mtop\.youku\.play\.ups\.appinfo\.get|mtop\.youku\.pisp\.scripts\.get)\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-优酷_首页广告 = type=http-response, pattern=^https?:\/\/(un-acs\.youku\.com|youku-acs\.m\.taobao\.com|acs\.youkuplay\.com|acs\.youku\.com|acs\.m\.taobao\.com)\/gw\/mtop\.youku\.columbus\.home\.(?:query|feed|module)\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-
-# 菜鸟
-菜鸟_信息流与浮窗广告 = type=http-request, pattern=^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|acs-m\.conso)\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(?:gw|h5)\/mtop\.cainiao\.(?:guoguo\.nbnetflow\.ads\.index|adx\.flyad\.getad)(?:\.cn)?\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, timeout=10
-菜鸟_广告位 = type=http-response, pattern=^https?:\/\/(?:(?:cn-acs\.m|e2e-mtop|netflow-mtop|netflow-reply-mtop|home-bff-mtop|acs-m\.conso)\.cainiao\.com|guide-acs\.m\.taobao\.com)\/(?:gw|h5)\/mtop\.cainiao\.(?:guoguo\.(?:nbnetflow\.ads\.(?:mshow|show(?:\.login)?|batch\.show(?:\.v2)?)|tdwxgateway\.ads\.show)|global\.cngcf\.(?:nbnetflow\.(?:customer\.)?ads\.m?show|ad\.render))(?:\.cn)?\/, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Alibaba.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-
 # 飞猪旅行
 飞猪_开屏广告 = type=http-response, pattern=^https:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies\/[0-9.]+, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Fliggy.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
@@ -238,4 +146,4 @@ Soul_私聊限制处理 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|
 山姆_开屏与页面广告 = type=http-response, pattern=^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d+\/sams\/(?:sams-user\/screen_promotion\/(?:get_valid_list|get)|channel\/portal\/AdgroupData\/(?:queryNonmemberAd|queryAdgroup)|(?:[^\/?]+\/)*(?:batchGetDiscoverModuleData|getPageModuleData|homePageRecommendByLocation))\/?(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/SamsClub.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
 [MITM]
-hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, api.zhihu.com, www.zhihu.com, page-info.zhihu.com, billboard-er.zhihu.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, cards.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, ci.xiaohongshu.com, edith.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, www.xiaohongshu.com, api.coolapk.com, mp.weixin.qq.com, api.weibo.cn, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, card.weibo.com, weibo.com, appconf.mail.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, api.m.jd.com, m5.amap.com, m5-zb.amap.com, conf.diditaxi.com.cn, res.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api-*.soulapp.cn, post.soulapp.cn, chat-live.soulapp.cn, ssp.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn, acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, yk-ssp.ad.youku.com, ups.youku.com, un-acs.youku.com, youku-acs.m.taobao.com, acs.youkuplay.com, acs.youku.com, cn-acs.m.cainiao.com, e2e-mtop.cainiao.com, netflow-mtop.cainiao.com, netflow-reply-mtop.cainiao.com, home-bff-mtop.cainiao.com, acs-m.conso.cainiao.com, capi.lkcoffee.com, capisk.lkcoffee.com, ecapi.lkcoffee.com
+hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, cards.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, mp.weixin.qq.com, appconf.mail.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, api.m.jd.com, m5.amap.com, m5-zb.amap.com, conf.diditaxi.com.cn, res.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api-*.soulapp.cn, post.soulapp.cn, chat-live.soulapp.cn, ssp.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn, acs.m.taobao.com, guide-acs.m.taobao.com

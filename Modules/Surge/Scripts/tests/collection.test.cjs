@@ -3,11 +3,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { source, scripts, matching, rewrites, maps, run } = require('./collection.cjs');
+const { source, scripts, matching, loadModule, rewrites, maps, run } = require('./collection.cjs');
 
 test('App module exposes no settings, injected menus, routing overrides or general purpose blocks', () => {
   assert.ok(!/#!arguments|\{\{\{|\$argument|argument=|clean-settings|开关面板|type=cron|IP-CIDR|,DIRECT\b|PROTOCOL,|^.*\[Header Rewrite\]/mi.test(source));
-  assert.match(source, /^#!desc=.*知乎.*小红书.*Soul/m);
+  const apps = source.match(/^#!desc=(.+?)去广告。/m)[1].split('、');
+  assert.equal(apps.length, 23);
+  assert.ok(apps.includes('Soul'));
+  assert.ok(!/淘宝|优酷|小红书|微博|weibo|xiaohongshu|RedPaper|youku|tanx\.com|Alibaba\.js|trade-acs/i.test(source));
+  assert.ok(!/知乎|瑞幸|酷安|菜鸟|zhihu|luckin|lkcoffee|coolapk|cainiao|cnmd/i.test(source));
   assert.equal(new Set(scripts.map(s => s.name)).size, scripts.length);
   const hosts = source.match(/^hostname = %APPEND% (.+)$/m)[1].split(/,\s*/);
   assert.equal(hosts.length, new Set(hosts).size);
@@ -16,11 +20,14 @@ test('App module exposes no settings, injected menus, routing overrides or gener
   for (const filename of files) {
     const code = fs.readFileSync(filename, 'utf8');
     assert.doesNotMatch(code, /\$argument|clean-settings|zhihu_|hide_home_|tab_hide_|homePromoCards|tabShortDrama|homeFollow|\$httpClient|\$notification/);
-    if (!filename.endsWith('RedPaper_remove_ads.js')) assert.doesNotMatch(code, /\$persistentStore/);
+    assert.doesNotMatch(code, /\$persistentStore/);
   }
-  const apps = path.join(__dirname, '../Apps');
-  for (const file of fs.readdirSync(apps).filter(f => f.endsWith('.js') && f !== 'Bilibili.js')) {
-    assert.ok(files.has(path.join(apps, file)), file + ' has no consumer');
+  for (const name of ['RedPaper_remove_ads', 'Weibo_remove_ads', 'Bilibili_remove_ads']) {
+    for (const rule of loadModule(name).scripts) files.add(rule.file);
+  }
+  const scriptsDir = path.join(__dirname, '../Apps');
+  for (const file of fs.readdirSync(scriptsDir).filter(f => f.endsWith('.js'))) {
+    assert.ok(files.has(path.join(scriptsDir, file)), file + ' has no consumer');
   }
 });
 
@@ -57,7 +64,8 @@ test('Original account, payment, search, recommendations, updates and menu endpo
 
 test('Every local ad replacement has a decodable response and every jq rule preserves unknown shapes', () => {
   assert.ok(maps.length > 0 && rewrites.length > 0);
-  for (const rule of maps) {
+  const social = ['RedPaper_remove_ads', 'Weibo_remove_ads'].map(loadModule);
+  for (const rule of [...maps, ...social.flatMap(m => m.maps)]) {
     if (rule.line.includes('data-type=tiny-gif')) {
       assert.ok(rule.pattern.test('https://ci.xiaohongshu.com/system_config/watermark'));
       continue;
@@ -66,7 +74,7 @@ test('Every local ad replacement has a decodable response and every jq rule pres
     JSON.parse(type === 'text' ? value : Buffer.from(value, 'base64').toString());
   }
   const input = [null, 3, [], {}, { data: 4 }, { data: { items: 'unknown' } }, { success: false, data: { adList: [1] } }];
-  for (const rule of rewrites) {
+  for (const rule of [...rewrites, ...social.flatMap(m => m.rewrites)]) {
     const out = spawnSync('jq', ['-c', 'map(' + rule.jq + ')'], { input: JSON.stringify(input), encoding: 'utf8' });
     assert.equal(out.status, 0, rule.line + out.stderr);
     assert.deepEqual(JSON.parse(out.stdout), input, rule.line);
@@ -74,7 +82,8 @@ test('Every local ad replacement has a decodable response and every jq rule pres
 });
 
 test('Every response script fails open on malformed bodies or HTTP errors', () => {
-  for (const rule of scripts.filter(s => s.phase === 'response')) {
+  const allScripts = [...scripts, ...loadModule('RedPaper_remove_ads').scripts, ...loadModule('Weibo_remove_ads').scripts];
+  for (const rule of allScripts.filter(s => s.phase === 'response')) {
     for (const [input, status] of [['not json', 200], [{ data: null }, 500]]) {
       assert.deepEqual(run('https://example.org/unknown', input, { rule, status }), {}, rule.name);
     }

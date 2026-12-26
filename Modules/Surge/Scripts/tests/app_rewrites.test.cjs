@@ -14,17 +14,15 @@ function rewrite(url, body) {
   return JSON.parse(result.stdout);
 }
 
-test('Coolapk removes explicit sponsored cards and preserves hot search, future entries and tools', () => {
-  const normal = [{ entityId: 944 }, { entityId: 999999, title: '新增功能' }, { entityId: 8639 },
-    { entityTemplate: 'imageScaleCard', title: '酷安热搜' }, { title: '领取我的红包' }, {}, null, 7];
-  for (const endpoint of ['main/indexV8', 'main/dataList', 'page/dataList', 'feed/replyList']) {
-    const url = 'api.coolapk.com/v6/' + endpoint + '?x';
-    assert.deepEqual(rewrite(url, { data: [...normal, { entityTemplate: 'sponsorCard' }] }), { data: normal });
-    for (const body of [{}, { data: null }, { data: {} }, { data: [] }, { code: -1, message: 'error' }]) {
-      assert.deepEqual(rewrite(url, body), body);
+test('Removed Coolapk and Luckin endpoints bypass all response and local rules', () => {
+  for (const path of ['feed/detail', 'feed/replyList', 'main/dataList', 'page/dataList', 'main/indexV8', 'main/init']) {
+    assert.equal(matching('https://api.coolapk.com/v6/' + path + '?x').length, 0);
+  }
+  for (const host of ['capi','ecapi','capisk']) {
+    for (const path of ['app/adposNew', 'menu/contactor/modules', 'homePage/contactor/modules']) {
+      assert.equal(matching('https://' + host + '.lkcoffee.com/resource/m/sys/' + path).length, 0);
     }
   }
-  assert.equal(matching('https://api.coolapk.com/v6/main/init?x').length, 0);
 });
 
 test('Reddit ad filtering leaves content visibility preferences, NSFW data and regular posts intact', () => {
@@ -63,11 +61,7 @@ test('Damai hides ad lists while preserving movie releases, event listings, tick
   assert.deepEqual(matching('https://' + root + 'damai.mec.aristotle.get/1.0/'), []);
 });
 
-test('Luckin, Dewu, Keep, Didi and 12306 suppress only identified ads', () => {
-  const root = 'capi.lkcoffee.com/resource/m/sys/';
-  assert.deepEqual(rewrite(root + 'app/adposNew', { content: { id: 1 }, code: 1 }), { content: null, code: 1 });
-  assert.deepEqual(rewrite(root + 'menu/contactor/modules', { content: { planCode: 'x', isPop: 1, other: 2 } }),
-    { content: { planCode: 'x', isPop: 0, other: 2 } });
+test('Dewu, Keep, Didi and 12306 suppress only identified ads', () => {
   const list = rows => ({ data: { orderList: [{ noteDesc: '待发货', commonNoteList: rows }] } });
   const notes = [{ type: 10 }, { type: 1, recommendProductInfo: {} }];
   assert.deepEqual(rewrite('app.dewu.com/api/v1/app/biz-aggregate/order/buyerOrderList/agg', list([...notes, { isAd: true }])), list(notes));
