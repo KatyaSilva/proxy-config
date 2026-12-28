@@ -52,6 +52,7 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 
 | 模块订阅 | 功能与设置 |
 | --- | --- |
+| [通用增强配置](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/General_Enhanced.sgmodule) | Mac / iOS 双端通用增强：跳过局域网与敏感网银代理、为 NTP / 游戏联机 / 运营商一键登录 / 常用音乐返回真实 IP、保护证书锁定域名不被 MITM 打断。 |
 | [广告平台拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BlockAdvertisers.sgmodule) | 拦截第三方广告平台，放在去广告模块最上方。 |
 | [各软件去广告合集](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/App_remove_ads.sgmodule) | 过滤 23 款 App 的开屏、弹窗和信息流广告，保留 Soul 私聊限制处理。 |
 | [小红书增强](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/RedPaper_remove_ads.sgmodule) | 过滤广告、直播和带货卡片，隐藏热搜与推荐关注，开放图片、视频及实况照片下载和去水印。 |
