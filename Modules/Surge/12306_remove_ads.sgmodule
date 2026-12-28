@@ -1,0 +1,16 @@
+#!name=12306去广告
+#!desc=移除铁路 12306 开屏广告、首页头图广告、活动横幅、热门资讯、商品信息流及支付后商业推广。需启用重写、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Body Rewrite]
+# 开屏广告、首页头图广告
+http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (del(.materialsList, .advertParam)) catch $original else . end'
+
+[Script]
+# 应用内活动横幅、热门资讯与商业推广
+12306_应用内广告 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/12306_remove_ads.js?v=20261229, timeout=10
+
+[MITM]
+hostname = %APPEND% ad.12306.cn, mobile.12306.cn

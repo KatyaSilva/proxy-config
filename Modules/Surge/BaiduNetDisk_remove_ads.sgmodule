@@ -1,5 +1,6 @@
 #!name=百度网盘去广告
 #!desc=移除百度网盘开屏广告、首页与传输页广告、弹窗及热搜推荐，精简工具栏入口。需启用重写、Map Local 及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

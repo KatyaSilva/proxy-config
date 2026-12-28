@@ -1,5 +1,6 @@
 #!name=YouTube 去广告
 #!desc=适用于 YouTube / YouTube Music 客户端：过滤视频、信息流、搜索和 Shorts 广告，支持后台播放、画中画、字幕及歌词翻译，可选隐藏底栏按钮。需开启 Surge 的脚本与 MITM，并安装及信任 MITM 证书；不支持 tvOS。
+#!category=去广告
 #!author=Maasea[https://github.com/Maasea], VirgilClyne[https://github.com/VirgilClyne], Choler[https://github.com/Choler], DivineEngine[https://github.com/DivineEngine], app2smile[https://github.com/app2smile]
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/YouTube.png

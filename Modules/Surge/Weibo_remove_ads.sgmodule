@@ -1,5 +1,6 @@
 #!name=微博去广告
 #!desc=过滤开屏、信息流、评论、搜索和视频广告，精简首页标签、个人页、超话与消息。隐藏热评、投票和部分推荐，关闭视频自动连播。需启用重写、脚本及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

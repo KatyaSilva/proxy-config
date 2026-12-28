@@ -1,0 +1,19 @@
+#!name=得物去广告
+#!desc=移除得物开屏、弹窗与横幅广告，精简我的页、探索页、顶部频道、搜索联想/热搜榜及订单页推荐。需启用 Map Local、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Map Local]
+(?i)^https?:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/app\.dewu\.com\/hacking-newbie\/v1\/common\/home\/new-activate\/adv\/layer data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/app\.dewu\.com\/api\/v1\/app\/userConfig-biz\/popUpWindowApi\/queryPopUpWindows data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/app\.dewu\.com\/hacking-growth-app\/v1\/common\/pop\/all-config data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/app\.dewu\.com\/hacking-activity\/v1\/landing-page\/adv-bar data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/app\.dewu\.com\/sns-act\/v1\/h5\/slidebar\/home data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+得物_页面精简与去广告 = type=http-response, pattern=(?i)^https?:\/\/app\.dewu\.com\/(?:identify-discovery\/v1\/discovery\/index|api\/v1\/app\/index\/ice\/purchase-tab\/list|sns-rec\/v1\/(?:search\/word-skip\/new-list|search\/content-tabs|search\/hotword-list|du-tab)|api\/v1\/app\/biz-aggregate\/(?:me\/user-index|order\/buyerOrderList\/agg)|api\/v1\/app\/search\/lexicon\/(?:v3\/background_words|v1\/)|sns-dp\/v1\/order\/info-agg), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Dewu_remove_ads.js?v=20261229, requires-body=true, max-size=4194304, timeout=20
+
+[MITM]
+hostname = %APPEND% app.dewu.com

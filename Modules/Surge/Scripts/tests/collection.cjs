@@ -5,15 +5,59 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 const regex = pattern => new RegExp(pattern.replace(/^\(\?i\)/, ''), pattern.startsWith('(?i)') ? 'i' : '');
 
+const APP_MODULES = [
+  'RedPaper_remove_ads',
+  'Weibo_remove_ads',
+  'Bilibili_remove_ads',
+  'YouTube_remove_ads',
+  'Amap_remove_ads',
+  'FleaMarket_remove_ads',
+  'iQiYi_remove_ads',
+  'DiDi_remove_ads',
+  'BaiduNetDisk_remove_ads',
+  'Soul_remove_ads',
+  'Reddit_remove_ads',
+  'Hupu_remove_ads',
+  'Umetrip_remove_ads',
+  'Dewu_remove_ads',
+  'WeChat_Official_Accounts_remove_ads',
+  'MailMaster_remove_ads',
+  'PinDuoDuo_remove_ads',
+  'Quark_remove_ads',
+  'JD_remove_ads',
+  '12306_remove_ads',
+  'Keep_remove_ads',
+  'QQMusic_remove_ads',
+  'TongHuaShun_remove_ads',
+  'YongHui_remove_ads',
+];
+
+const AD_BLOCK_MODULES = [
+  'BlockAdvertisers',
+  'Block_HTTPDNS',
+  'Remove_ads_by_keli',
+  ...APP_MODULES,
+];
+
 function loadModule(name) {
   const source = fs.readFileSync(path.join(root, name + '.sgmodule'), 'utf8');
   const scripts = source.split('\n').filter(l => l.includes('script-path=')).map(line => {
     const url = new URL(line.match(/script-path=([^\s,]+)/)[1]);
     const prefix = '/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/';
-    assert.ok(url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith(prefix));
+    if (url.origin !== 'https://raw.githubusercontent.com' || !url.pathname.startsWith(prefix)) {
+      return {
+        name: line.split(' = ')[0],
+        phase: line.match(/type=http-(request|response)/)[1],
+        pattern: regex(line.match(/pattern=([^,]+)/)[1]),
+        file: null,
+        externalUrl: url.href,
+      };
+    }
     return {
-      name: line.split(' = ')[0], phase: line.match(/type=http-(request|response)/)[1],
-      pattern: regex(line.match(/pattern=([^,]+)/)[1]), file: path.join(root, 'Scripts', url.pathname.slice(prefix.length)),
+      name: line.split(' = ')[0],
+      phase: line.match(/type=http-(request|response)/)[1],
+      pattern: regex(line.match(/pattern=([^,]+)/)[1]),
+      file: path.join(root, 'Scripts', url.pathname.slice(prefix.length)),
     };
   });
   const maps = source.split('\n').filter(l => l.includes(' data-type=')).map(line => ({ line, pattern: regex(line.split(' ')[0]) }));
@@ -30,17 +74,33 @@ function loadModule(name) {
       rule = matches[0];
       assert.equal(rule.phase, input === undefined ? 'request' : 'response', url);
     }
+    assert.ok(rule.file, 'Cannot locally execute external script: ' + rule.name);
     const calls = [];
     const context = {
-      $request: { url, method: 'GET', headers }, $script: { name: rule.name },
+      TextDecoder,
+      Uint8Array,
+      $request: { url, method: 'GET', headers },
+      $script: { name: rule.name },
       $persistentStore: { read: key => store.get(key), write: (value, key) => store.set(key, value) },
-      $done: result => calls.push(JSON.parse(JSON.stringify(result))),
+      $done: result => {
+        if (result && result.body instanceof Uint8Array) {
+          calls.push({ ...result, body: new Uint8Array(result.body) });
+        } else {
+          calls.push(JSON.parse(JSON.stringify(result)));
+        }
+      },
     };
-    if (input !== undefined) context.$response = { status, body: typeof input === 'string' ? input : JSON.stringify(input) };
+    if (input !== undefined) {
+      context.$response = {
+        status,
+        body: input instanceof Uint8Array || typeof input === 'string' ? input : JSON.stringify(input),
+      };
+    }
     vm.runInNewContext(fs.readFileSync(rule.file, 'utf8'), context, { timeout: 1000 });
     assert.equal(calls.length, 1, url);
     return calls[0];
   }
-  return { source, scripts, maps, rewrites, matching, run };
+  return { name, source, scripts, maps, rewrites, matching, run };
 }
-module.exports = { ...loadModule('App_remove_ads'), loadModule };
+
+module.exports = { loadModule, APP_MODULES, AD_BLOCK_MODULES };

@@ -1,5 +1,6 @@
 #!name=滴滴去广告
 #!desc=移除滴滴开屏广告、弹窗与横幅推广、目的地填充、代驾/顺风车/青桔/送货促销及广告推送网关，精简首页标签、功能区和我的页面。需启用重写、Map Local 及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

@@ -1,5 +1,6 @@
 #!name=爱奇艺去广告
 #!desc=移除爱奇艺开屏广告、播放广告、焦点图与瀑布流广告、搜索广告、评论区广告及青少年弹窗，精简底栏、顶栏和我的页面。需启用重写、Map Local 及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

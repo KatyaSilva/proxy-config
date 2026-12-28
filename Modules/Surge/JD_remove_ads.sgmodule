@@ -1,0 +1,23 @@
+#!name=京东去广告
+#!desc=移除京东开屏广告、搜索框推荐、商品推荐、首页悬浮与下拉二楼、新品页推广、物流横幅及我的页面营销卡片，精简底部工具栏。需启用重写、Map Local、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+URL-REGEX,"^http:\/\/\w{32}\.jddebug\.com\/diagnose\?",REJECT
+
+[Map Local]
+# 搜索框热词、站点推送与通用推荐
+(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&]*&)*functionId=(?:searchBoxWord|stationPullService|uniformRecommend[06])(?:&|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 禁用基础配置中的长连接监控与 HTTPDNS
+http-response-jq (?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&]*&)*functionId=basicConfig(?:&|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data.JDMessage.socketmonitor | type) == "object" then .data.JDMessage.socketmonitor |= (.isSocketEstablishedAhead = 0 | .isSocketReport = 0) else . end) | (if (.data.JDHttpToolKit.httpdns | type) == "object" then .data.JDHttpToolKit.httpdns.httpdns = 0 else . end)) catch $original else . end'
+
+[Script]
+# 开屏、首页、新品、物流、订单与个人页去广告及精简
+京东_去广告与精简 = type=http-response, pattern=(?i)^https:\/\/api\.m\.jd\.com\/client\.action\?(?:[^&]*&)*functionId=(?:deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)(?:&|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/JD_remove_ads.js?v=20261229.2, requires-body=true, max-size=4194304, timeout=10
+
+[MITM]
+hostname = %APPEND% api.m.jd.com

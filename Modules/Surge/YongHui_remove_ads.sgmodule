@@ -1,0 +1,22 @@
+#!name=永辉线上超市去广告
+#!desc=拦截永辉线上超市开屏大图、首页及活动弹窗与上报，保留促销日历等正常活动数据。需启用重写、Map Local 及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN,sauron-report.yonghuivip.com,REJECT
+URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_screen-[^\/?]+(?:\?.*)?$",REJECT
+
+[Map Local]
+# 首页弹窗与活动广告
+(?i)^https?:\/\/api\.yonghuivip\.com\/api\/fp\/homepage\/pop(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/activity\.yonghuivip\.com\/api\/app\/fp\/homepage\/pop(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https?:\/\/activity\.yonghuivip\.com\/web\/shensuan\/ad(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 促销日历也使用 getAd，仅清空启动页全屏广告
+http-response-jq (?i)^https:\/\/api\.yonghuivip\.com\/web\/shensuan\/ad\/getAd\/?(?:\?.*)?$ 'if (try (.success == true and .data.adSpaceCode == "img_fp_full_screen" and (.data.adDatas | type) == "array") catch false) then .data.adDatas = [] else . end'
+
+[MITM]
+hostname = %APPEND% api.yonghuivip.com, activity.yonghuivip.com

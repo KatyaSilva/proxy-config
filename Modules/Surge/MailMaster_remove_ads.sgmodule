@@ -1,0 +1,23 @@
+#!name=网易邮箱大师去广告
+#!desc=移除网易邮箱大师开屏广告、签到任务与扩容推广，精简侧拉抽屉和我的页面。需启用重写、Map Local 及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Map Local]
+# 拦截 HTTPDNS
+(?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/http\/urlConfig\.do$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 签到任务与扩容推广
+(?i)^https:\/\/dashi\.163\.com\/task-center-api\/fapi\/task\/list$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/appconf\.mail\.163\.com\/mailoperating\/mailmaster\/api\/operator\/get$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 精简我的页面
+http-response-jq (?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/page\/v2\/conf\.do$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.functionOperatorInfoList, .memberOperator, .activityTabInfoList) else . end) catch $original else . end'
+
+# 精简侧拉抽屉并移除 Function-AD
+http-response-jq (?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/config\/function\.do$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.config | type) == "array" then .data.config |= (map(select(if type == "object" then (.functionName == "Function-AD") | not else true end) | if type == "object" and (.result | type) == "object" and (.result.tools | type) == "array" then .result.tools |= map(select(if type == "object" then (.name | IN("邮件追踪","替身邮箱")) else false end)) else . end)) else . end) catch $original else . end'
+
+[MITM]
+hostname = %APPEND% appconf.mail.163.com, dashi.163.com

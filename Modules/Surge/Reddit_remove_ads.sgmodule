@@ -1,0 +1,12 @@
+#!name=Reddit去广告
+#!desc=过滤 Reddit 信息流与评论区推广内容，并移除 NSFW 确认弹窗提示。需启用重写及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Body Rewrite]
+# 过滤 GraphQL 推广帖子、评论页广告并关闭 NSFW 遮罩提示
+http-response-jq (?i)^https?:\/\/gql(?:-fed)?\.reddit\.com(?:\/|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (def ad: .__typename? == "AdPost" or .isAdPost? == true or (.adPayload? | type) == "object" or ((.cells? | type) == "array" and any(.cells[]; .__typename? == "AdMetadataCell" or .isAdPost? == true)); walk(if type == "array" then map(select(if type == "object" then (ad or (.node | ad)) | not else true end)) elif type == "object" then (if .isNsfw == true then .isNsfw = false else . end) | (if .isNsfwMediaBlocked == true then .isNsfwMediaBlocked = false else . end) | (if .isNsfwContentShown == false then .isNsfwContentShown = true else . end) | (if (.commentsPageAds | type) == "array" then .commentsPageAds = [] else . end) else . end)) catch $original else . end'
+
+[MITM]
+hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com

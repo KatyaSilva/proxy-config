@@ -1,0 +1,18 @@
+#!name=微信公众号去广告
+#!desc=移除微信公众号文章广告、返佣商品推广、底部推荐阅读及底栏「都在搜」。需启用 Map Local 及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN-SUFFIX,wxs.qq.com,REJECT
+
+[Map Local]
+# 公众号文章广告与推广内容
+(?i)^https:\/\/mp\.weixin\.qq\.com\/mp\/(?:cps_product_info|getappmsgad|jsmonitor|masonryfeed|relatedarticle)\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 公众号文章底栏「都在搜」
+(?i)^https:\/\/mp\.weixin\.qq\.com\/mp\/relatedsearchword(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[MITM]
+hostname = %APPEND% mp.weixin.qq.com

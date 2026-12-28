@@ -1,13 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const collection = require('./collection.cjs');
-const redPaper = collection.loadModule('RedPaper_remove_ads');
-const microblog = collection.loadModule('Weibo_remove_ads');
+const { loadModule } = require('./collection.cjs');
+const redPaper = loadModule('RedPaper_remove_ads');
+const microblog = loadModule('Weibo_remove_ads');
 const matching = url => [...redPaper.matching(url), ...microblog.matching(url)];
 
 function run(url, ...args) {
-  assert.equal(collection.matching(url).length, 0, url);
   assert.equal(matching(url).length, 1, url);
   return (redPaper.matching(url).length ? redPaper : microblog).run(url, ...args);
 }
@@ -201,7 +200,7 @@ test('Both standalone modules have the full rule groups and no shared intercepti
     assert.ok(mod.scripts.every(rule => rule.file.endsWith('/' + filename) && rule.phase === 'response'));
     assert.doesNotMatch(mod.source, /#!arguments|\{\{\{|argument=/);
     const hosts = mod.source.match(/^hostname = %APPEND% (.+)$/m)[1].split(', ');
-    for (const host of hosts) assert.ok(!collection.source.includes(host), host);
+    assert.equal(hosts.length, new Set(hosts).size);
   }
   for (const url of [red, weibo]) {
     for (const bad of ['', '<html>error</html>', 'bad json']) assert.deepEqual(run(url, bad), {});
@@ -311,7 +310,6 @@ test('Script paths are routed to exactly one standalone module, including all fo
       const routes = matching(url);
       assert.equal(routes.length, 1, url);
       assert.ok(module.scripts.includes(routes[0]), url);
-      assert.equal(collection.matching(url).length, 0, url);
       covered.add(routes[0]);
       assert.deepEqual(module.run(url, '<html>error</html>'), {});
       assert.deepEqual(module.run(url, { error: 'expired' }), {});

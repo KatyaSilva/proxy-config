@@ -1,0 +1,17 @@
+#!name=QQ音乐去广告
+#!desc=拦截 QQ 音乐及腾讯音乐广告与统计域名。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+# 腾讯音乐广告域名（tmead.y.qq.com 与 tmeadbak.y.qq.com 已在广告平台拦截器中覆盖）
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,adcdn.tencentmusic.com,REJECT
+DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,adexpo.tencentmusic.com,REJECT
+DOMAIN,adclick.tencentmusic.com,REJECT
+DOMAIN,mc.tencentmusic.com,REJECT
+DOMAIN,monitor.music.qq.com,REJECT
+DOMAIN,tmeadquic.y.qq.com,REJECT

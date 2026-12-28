@@ -46,28 +46,48 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 
 ## Surge 模块
 
-复制模块名称的链接，在 Surge 中通过 URL 安装。旧版合集用户请先更新合集，再按需单独订阅高德地图、闲鱼、爱奇艺、滴滴、百度网盘、Soul、小红书、微博、淘宝和优酷。
+复制模块名称的链接，在 Surge 中通过 URL 安装。所有去广告模块均已拆分为独立模块并统一归类至 `#!category=去广告`，按需订阅即可（原 `各软件去广告合集` 已下线，大麦、飞猪、山姆已移除）。
 
 淘宝和优酷由杏九维护。两份原版在搜索推荐接口上有重叠，同时启用时请留意搜索推荐的过滤效果。
+
+### 基础与工具模块
 
 | 模块订阅 | 功能与设置 |
 | --- | --- |
 | [通用增强配置](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/General_Enhanced.sgmodule) | Mac / iOS 双端通用增强：跳过局域网与敏感网银代理、为 NTP / 游戏联机 / 运营商一键登录 / 常用音乐返回真实 IP、保护证书锁定域名不被 MITM 打断。 |
+| [微信外部链接解锁](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/WeChat_Redirect.sgmodule) | 默认跳过微信普通外链确认页。设 `forceRedirect=false` 可改为通知打开。 |
+| [节点 IP 质量检测](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule) | 检测节点或策略组的出口 IP、风险与流媒体解锁情况。[使用说明](Modules/Surge/IPQuality/README.md) |
+
+### 去广告模块（`#!category=去广告`）
+
+| 模块订阅 | 功能与设置 |
+| --- | --- |
 | [广告平台拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BlockAdvertisers.sgmodule) | 拦截第三方广告平台，放在去广告模块最上方。 |
-| [各软件去广告合集](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/App_remove_ads.sgmodule) | 过滤 17 款常用 App 的开屏、弹窗和信息流广告（高德、闲鱼、爱奇艺、滴滴、百度网盘、Soul 已拆分为独立模块）。 |
+| [HTTPDNS 拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Block_HTTPDNS.sgmodule) | 拦截常见的 HTTPDNS 请求，让 Surge 处理域名解析。 |
+| [可莉广告过滤器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Remove_ads_by_keli.sgmodule) | 补充拦截广告域名、开屏广告和推广接口。 |
+| [小红书增强](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/RedPaper_remove_ads.sgmodule) | 过滤广告、直播和带货卡片，隐藏热搜与推荐关注，开放图片、视频及实况照片下载和去水印。 |
+| [微博去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Weibo_remove_ads.sgmodule) | 清理信息流、评论、视频和搜索广告，精简标签、个人页、超话和消息，隐藏投票并关闭视频自动连播。 |
+| [哔哩哔哩去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Bilibili_remove_ads.sgmodule) | 过滤开屏、首页推荐、热门、动态、搜索结果、播放页、评论区和直播广告。 |
+| [YouTube 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YouTube_remove_ads.sgmodule) | 适用于 YouTube 和 YouTube Music，支持字幕及歌词翻译。 |
 | [高德地图去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Amap_remove_ads.sgmodule) | 移除开屏、首页横幅/推荐、搜索填充词、打车弹窗与地点货架广告，精简工具栏、消息列表和我的页面。 |
 | [闲鱼去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/FleaMarket_remove_ads.sgmodule) | 移除开屏、首页/本地/搜索信息流广告、关注推荐、签到悬浮广告与行情热点，精简我的页面与订单详情。 |
 | [爱奇艺去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/iQiYi_remove_ads.sgmodule) | 移除开屏、播放、焦点图、瀑布流、搜索、评论区广告与青少年弹窗，精简底栏、顶栏和我的页面。 |
 | [滴滴去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/DiDi_remove_ads.sgmodule) | 移除开屏、弹窗、横幅、目的地填充及代驾/顺风车/青桔/送货促销，精简首页标签、功能区和我的页面。 |
 | [百度网盘去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BaiduNetDisk_remove_ads.sgmodule) | 移除开屏、首页/传输页广告、弹窗及热搜推荐，精简工具栏入口。 |
 | [Soul 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Soul_remove_ads.sgmodule) | 移除开屏、热 Soul 话题、评论区礼物榜、更新与青少年弹窗、星球游戏推广，精简广场标签并解除私聊限制。 |
-| [小红书增强](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/RedPaper_remove_ads.sgmodule) | 过滤广告、直播和带货卡片，隐藏热搜与推荐关注，开放图片、视频及实况照片下载和去水印。 |
-| [微博去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Weibo_remove_ads.sgmodule) | 清理信息流、评论、视频和搜索广告，精简标签、个人页、超话和消息，隐藏投票并关闭视频自动连播。 |
+| [Reddit 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Reddit_remove_ads.sgmodule) | 过滤信息流与评论区推广内容，移除 NSFW 确认弹窗提示。 |
+| [虎扑去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Hupu_remove_ads.sgmodule) | 移除开屏、首页顶部推广、热搜推荐、红点提示、我的页面多余模块与 VIP 推广。 |
+| [航旅纵横去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Umetrip_remove_ads.sgmodule) | 拦截开屏与统计上报，精简首页推广卡片和我的页面会员/腰部模块。 |
+| [得物去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Dewu_remove_ads.sgmodule) | 移除开屏、弹窗与横幅广告，精简我的页、探索页、顶部频道、搜索热词及订单页推荐。 |
+| [微信公众号去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/WeChat_Official_Accounts_remove_ads.sgmodule) | 移除公众号文章广告、返佣商品推广、底部推荐阅读及底栏「都在搜」。 |
+| [网易邮箱大师去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/MailMaster_remove_ads.sgmodule) | 移除开屏、签到任务与扩容推广，精简侧拉抽屉和我的页面。 |
+| [拼多多去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/PinDuoDuo_remove_ads.sgmodule) | 移除开屏、底栏多多视频、会场与各类推荐广告及扫码取件推广，精简首页、个人中心和订单页。 |
+| [夸克去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Quark_remove_ads.sgmodule) | 移除夸克浏览器与网盘阅读广告、开屏与首页运营位、会员/活动弹窗及横幅，精简我的页面与小说推广。 |
+| [京东去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/JD_remove_ads.sgmodule) | 移除开屏、搜索推荐、首页悬浮与下拉二楼、新品页推广、物流横幅及我的页面营销卡片，精简底部工具栏。 |
+| [12306 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/12306_remove_ads.sgmodule) | 移除开屏、首页头图广告、活动横幅、热门资讯、商品信息流及支付后商业推广。 |
+| [Keep 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Keep_remove_ads.sgmodule) | 移除开屏、搜索榜单与热词、弹窗、关注与文章推荐及课程推广，精简底栏和首页顶部标签。 |
+| [QQ 音乐去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/QQMusic_remove_ads.sgmodule) | 拦截 QQ 音乐及腾讯音乐广告与统计域名。 |
+| [同花顺去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/TongHuaShun_remove_ads.sgmodule) | 拦截同花顺广告与统计域名，过滤发现页推荐流广告并保留分页信息。 |
+| [永辉线上超市去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YongHui_remove_ads.sgmodule) | 拦截开屏大图、首页及活动弹窗与上报，保留促销日历等正常活动数据。 |
 | [淘宝去广告](https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.sgmodule) | 杏九维护。清理广告和底栏视频角标，可自定义首页频道。 |
 | [优酷去广告](https://raw.githubusercontent.com/xingjiu29/Youku/main/Youku.sgmodule) | 杏九维护。过滤贴片、暂停和信息流广告，可调整频道和界面。 |
-| [微信外部链接解锁](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/WeChat_Redirect.sgmodule) | 默认跳过微信普通外链确认页。设 `forceRedirect=false` 可改为通知打开。 |
-| [哔哩哔哩去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Bilibili_remove_ads.sgmodule) | 过滤开屏、首页推荐、热门、动态、搜索结果、播放页、评论区和直播广告。 |
-| [YouTube 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YouTube_remove_ads.sgmodule) | 适用于 YouTube 和 YouTube Music，支持字幕及歌词翻译。 |
-| [可莉广告过滤器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Remove_ads_by_keli.sgmodule) | 补充拦截广告域名、开屏广告和推广接口。 |
-| [HTTPDNS 拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Block_HTTPDNS.sgmodule) | 拦截常见的 HTTPDNS 请求，让 Surge 处理域名解析。 |
-| [节点 IP 质量检测](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/IPQuality.sgmodule) | 检测节点或策略组的出口 IP、风险与流媒体解锁情况。[使用说明](Modules/Surge/IPQuality/README.md) |

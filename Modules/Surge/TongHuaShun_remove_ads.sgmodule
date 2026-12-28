@@ -1,0 +1,16 @@
+#!name=同花顺去广告
+#!desc=拦截同花顺广告与统计域名，过滤发现页推荐流中的广告条目并保留分页信息。需启用重写及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN,adm.10jqka.com.cn,REJECT
+DOMAIN,stat.10jqka.com.cn,REJECT
+
+[Body Rewrite]
+# 发现页推荐流去广告
+http-response-jq (?i)^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "array" then .data |= map(select(if type == "object" and (.info | type) == "object" then .info.subject != "ad" else true end)) else . end) catch $original else . end'
+
+[MITM]
+hostname = %APPEND% recommend.10jqka.com.cn

@@ -1,5 +1,6 @@
 #!name=HTTPDNS拦截器
 #!desc=拦截常见的HTTPDNS服务，配合其他去广告模块，让域名解析由Surge处理。
+#!category=去广告
 
 [Rule]
 DOMAIN-KEYWORD,httpdns,REJECT

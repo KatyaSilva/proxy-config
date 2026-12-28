@@ -1,5 +1,6 @@
 #!name=可莉广告过滤器
 #!desc=可莉自用的广告过滤器
+#!category=去广告
 #!version=2026.11.15
 
 [Rule]

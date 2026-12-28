@@ -1,0 +1,19 @@
+#!name=航旅纵横去广告
+#!desc=拦截航旅纵横开屏与统计上报，精简首页推广卡片和我的页面会员/腰部模块。需启用 Map Local、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN,sensors.umetrip.com.cn,REJECT
+DOMAIN,analytics.umetrip.com,REJECT
+
+[Map Local]
+(?i)^https?:\/\/(?:discardrp|startup)\.umetrip\.com\/gateway\/api\/umetrip\/native(?:\?|$) data-type=text data="" status-code=404
+(?i)^https?:\/\/oss\.umetrip\.com\/fs\/advert\/polite(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+航旅纵横_首页与我的精简 = type=http-response, pattern=(?i)^https?:\/\/(?:bkclient|umerp|home|umehome|sns|appmsg)\.umetrip\.com(?:\.cn)?\/gateway\/api\/umetrip\/native(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Umetrip_remove_ads.js?v=20261229, requires-body=true, binary-body-mode=true, max-size=4194304, timeout=20
+
+[MITM]
+hostname = %APPEND% umerp.umetrip.com, umerp.umetrip.com.cn, home.umetrip.com, bkclient.umetrip.com.cn, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com, umehome.umetrip.com, sns.umetrip.com, appmsg.umetrip.com

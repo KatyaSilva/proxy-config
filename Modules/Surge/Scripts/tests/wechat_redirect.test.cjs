@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'wechat_redirect.js'), 'utf8');
-const collection = fs.readFileSync(path.join(__dirname, '..', '..', 'App_remove_ads.sgmodule'), 'utf8');
+const wxoa = fs.readFileSync(path.join(__dirname, '..', '..', 'WeChat_Official_Accounts_remove_ads.sgmodule'), 'utf8');
 const moduleText = fs.readFileSync(path.join(__dirname, '..', '..', 'WeChat_Redirect.sgmodule'), 'utf8');
 const endpoint = 'https://weixin110.qq.com/cgi-bin/mmspamsupport-bin/newredirectconfirmcgi?test=1';
 const link = 'https://example.org/p?q=a%2Bb&next=2#part';
@@ -32,10 +32,10 @@ function run(data, { argument, store = new Map(), reply, now = 10000 } = {}) {
   return { result: calls[0], notifications, requests };
 }
 
-test('The ad collection keeps WeChat articles and contains no external link handlers', () => {
-  assert.doesNotMatch(collection, /wechat_redirect|forceRedirect|newredirectconfirmcgi|weixin110|security\.wechat|微信外部链接/);
-  assert.match(collection, /mp\.weixin\.qq\.com/);
-  assert.match(collection, /# 微信公众号/);
+test('The WeChat OA ad module keeps WeChat articles and contains no external link handlers', () => {
+  assert.doesNotMatch(wxoa, /wechat_redirect|forceRedirect|newredirectconfirmcgi|weixin110|security\.wechat|微信外部链接/);
+  assert.match(wxoa, /mp\.weixin\.qq\.com/);
+  assert.match(wxoa, /^#!name=微信公众号去广告$/m);
   assert.match(moduleText, /^hostname = %APPEND% weixin110\.qq\.com, security\.wechat\.com$/m);
 });
 

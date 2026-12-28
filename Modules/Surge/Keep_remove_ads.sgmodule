@@ -1,0 +1,42 @@
+#!name=Keep去广告
+#!desc=移除 Keep 开屏广告、搜索推荐与热搜榜单、弹窗、关注推荐、文章相关推荐及信息流课程推广，精简底栏和首页顶部标签。需启用重写、Map Local 及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN,kad.gotokeep.com,REJECT
+
+[Map Local]
+# 开屏广告
+(?i)^https:\/\/api\.gotokeep\.com\/op-engine-webapp\/v1\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 搜索填充词、榜单、热门话题与热搜词
+(?i)^https:\/\/api\.gotokeep\.com\/search\/v6\/default\/keyword\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.gotokeep\.com\/search\/v5\/hotCourse\/list$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.gotokeep\.com\/search\/v4\/hotHashtag\/list$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.gotokeep\.com\/search\/v4\/hotword\/list\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 关注推荐、首页顶部横幅与弹窗
+(?i)^https:\/\/api\.gotokeep\.com\/twins\/v4\/feed\/followPage\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.gotokeep\.com\/twins\/union\/feed\/function\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.gotokeep\.com\/guide-webapp\/v1\/popup\/getPopUp\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 精简广告配置
+http-response-jq (?i)^https:\/\/api\.gotokeep\.com\/op-engine-webapp\/v1\/configs$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.adTimeoutReport, .spotShowReport, .adSupplementIntervalMinutes, .adSupplementSwitch, .hotFeedSpotAdRequestMoment, .activityBrandFeedSpotAdRequestMoment, .searchFeedSpotAdRequestMoment, .feedDetailSpotAdRequestMoment, .homePageFeedSpotAdRequestMoment, .followFeedSpotAdRequestMoment, .hotFeedRecommendSpotAdRequestMoment, .activityFeedSpotAdRequestMoment, .hotFeedFindSpotAdRequestMoment, .hotFeedSpotFixedPositionSecond, .searchFeedSpotFixedPositionSecond, .followFeedSpotFixedPositionSecond, .activityFeedSpotFixedPositionSecond, .searchFeedSpotFixedPositionThird, .hotFeedFindSpotFixedPositionSecond, .hotFeedFindSpotFixedPositionThird, .activityFeedSpotFixedPositionInitial, .activityFeedSpotFixedPositionThird, .hotFeedDynamicSpotPosition, .feedDetailDynamicSpotPosition, .hotFeedRecommendDynamicSpotPosition, .hotFeedFindDynamicSpotPosition, .homePageFeedDynamicSpotPosition, .followFeedDynamicSpotPosition, .searchFeedSpotPositionDynamic, .activityFeedSpotPositionDynamic, .activityBrandFeedSpotPositionDynamic, .splashAdLoadTimeLimit, .courseAdLoadTimeLimit, .feedAdLoadTimeLimit, .aliHCSpotConfig, .gdtSpotConfig, .pugcThresholdPercent, .pugcStepMinSeconds, .pugcStepMaxSeconds, .pugcPreLoadEarlySeconds, .pugcLoadPostPreRolls, .closeConfirmButtonText) else . end) catch $original else . end'
+
+# 首页推荐 - 移除课程推荐
+http-response-jq (?i)^https:\/\/api\.gotokeep\.com\/twins\/union\/feed\/union_feed_all$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.modules | type) == "array" then .data.modules |= map(select(if type == "object" then .code == "unionFeedEntry" else false end)) else . end) catch $original else . end'
+
+# 文章相关推荐
+http-response-jq (?i)^https:\/\/api\.gotokeep\.com\/twins\/v4\/feed\/entryDetail\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (has("ok") or has("code") or has("errorCode")) and (.data | type) == "object" then .data = {} else . end) catch $original else . end'
+
+# 精简底栏和首页顶部标签
+http-response-jq (?i)^https:\/\/api\.gotokeep\.com\/config\/v3\/basic\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data.bottomBarControl.tabs | type) == "array" then .data.bottomBarControl.tabs |= map(select(if type == "object" then (.tabType | IN("home","schedule","dynamic_sports","personal")) else false end)) else . end) | (if (.data.homeTabs | type) == "array" then .data.homeTabs |= map(select(if type == "object" then (.type | IN("socialTab","union_feed_all","homeRecommend","suitTab","union_feed_route")) else false end)) else . end)) catch $original else . end'
+
+# 运动 - 移除 AI 教练角标
+http-response-jq (?i)^https:\/\/api\.gotokeep\.com\/pencil-webapp\/play\/v1\/games\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.games | type) == "array" then .data.games |= map(if type == "object" and (.microGames | type) == "array" then .microGames |= map(if type == "object" and (.leftIcon | type) == "object" and .leftIcon.type == "aiMode" then del(.leftIcon) else . end) else . end) else . end) catch $original else . end'
+
+[MITM]
+hostname = %APPEND% api.gotokeep.com

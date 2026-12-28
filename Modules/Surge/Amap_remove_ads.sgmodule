@@ -1,5 +1,6 @@
 #!name=高德地图去广告
 #!desc=移除高德地图开屏广告、首页推荐与横幅、搜索推荐与填充词、打车广告与弹窗、地点推荐与货架广告，精简工具栏、消息列表和我的页面。需启用重写、Map Local 及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

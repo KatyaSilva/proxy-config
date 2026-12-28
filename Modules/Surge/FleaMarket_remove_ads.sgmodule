@@ -1,5 +1,6 @@
 #!name=闲鱼去广告
 #!desc=移除闲鱼开屏广告、首页与商品信息流广告、关注推荐、搜索词与行情热点、签到及悬浮广告，精简我的页面与订单详情。需启用重写、Map Local 及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

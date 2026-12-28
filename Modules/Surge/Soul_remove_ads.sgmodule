@@ -1,5 +1,6 @@
 #!name=Soul去广告
 #!desc=移除 Soul 开屏广告、热 Soul 话题、评论区礼物榜、更新提示、青少年弹窗、我的页面推广与星球游戏推广，精简广场标签并解除私聊限制。需启用重写、Map Local、脚本及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 

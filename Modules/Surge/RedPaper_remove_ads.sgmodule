@@ -1,5 +1,6 @@
 #!name=小红书增强
 #!desc=过滤开屏、直播、带货及信息流广告，清理搜索热词、推荐关注和笔记小组件。开放图片、视频及实况照片下载，支持去水印。需启用重写、脚本及 MITM。
+#!category=去广告
 #!version=2026.12.29
 #!homepage=https://github.com/KatyaSilva/proxy-config
 
