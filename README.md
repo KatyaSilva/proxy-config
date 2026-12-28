@@ -7,7 +7,7 @@
 | 顺序 | 用途 | 订阅链接 | 建议策略 |
 | --- | --- | --- | --- |
 | 1 | 必须直连与内网域名 | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | `DIRECT` |
-| 2 | AI 服务 | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | 人工智能 |
+| 2 | AI 服务（可莉规则） | [AI.lsr](https://hub.kelee.one/rules/loon/AI.lsr) | 人工智能 |
 | 3 | Apple Intelligence | [apple_intelligence.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_intelligence.lsr) | 人工智能 |
 | 4 | 流媒体（须在 Apple 之前） | [stream.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr) | 流媒体 |
 | 5 | Telegram | [telegram.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/telegram.lsr) | 我的节点 |
@@ -27,7 +27,7 @@
 
 ```ini
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr, policy=DIRECT, tag=Direct, enabled=true
-https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr, policy=人工智能, tag=AI, enabled=true
+https://hub.kelee.one/rules/loon/AI.lsr, policy=人工智能, tag=AI, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_intelligence.lsr, policy=人工智能, tag=Apple Intelligence, enabled=true
 # 流媒体必须在 Apple 之前，避免 Apple TV+ 的 *.itunes.apple.com 被 apple_cdn 截胡走直连
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr, policy=流媒体, tag=Stream, enabled=true

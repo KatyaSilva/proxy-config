@@ -22,11 +22,6 @@ export const RULE_TARGETS = [
     sources: [{ kind: 'ruleset', path: 'List/non_ip/direct.conf' }],
   },
   {
-    name: 'ai',
-    title: 'AI Services',
-    sources: [{ kind: 'ruleset', path: 'List/non_ip/ai.conf' }],
-  },
-  {
     name: 'apple_intelligence',
     title: 'Apple Intelligence',
     sources: [{ kind: 'ruleset', path: 'List/non_ip/apple_intelligence.conf' }],
