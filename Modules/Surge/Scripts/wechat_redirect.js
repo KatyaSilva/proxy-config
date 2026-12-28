@@ -43,16 +43,15 @@
   }
 
   function blocked(data) {
-    // Explicit blocks never use forceRedirect. Limit the legacy lookup to WeChat itself.
-    let options = {};
-    try { options = JSON.parse($persistentStore.read('UnblockURLinWeChat') || '{}') || {}; } catch (_) {}
+    // A blocked page always stays visible. Legacy settings can only supply the help key.
     const help = new URL(decodeEntities(data.btns[0].url));
     if (help.protocol !== 'https:' || !hosts.includes(help.host) || help.username || help.password ||
         help.pathname !== '/cgi-bin/mmspamsupport-bin/newreadtemplate') return $done({});
     help.pathname = '/cgi-bin/mmspamsupport-bin/redirecthelpcgi';
     if (!help.searchParams.get('exportkey')) {
-      if (!options.wechatExportKey) return $done({});
-      help.searchParams.set('exportkey', options.wechatExportKey);
+      const key = JSON.parse($persistentStore.read('UnblockURLinWeChat') || '{}')?.wechatExportKey;
+      if (typeof key !== 'string' || !key) return $done({});
+      help.searchParams.set('exportkey', key);
     }
     return $httpClient.get({ url: help.href, 'auto-redirect': false, timeout: 5 }, (err, response, body) => {
       if (err || !response || response.status !== 200) return $done({});
@@ -66,7 +65,6 @@
         const url = webURL(target);
         if (!url || url.hostname === 'web.archive.org') return $done({});
         notify(url);
-        if (options.useCache === 'true') return redirect(new URL('https://web.archive.org/web/20991231999999/' + url.href));
       } catch (_) { /* Keep the original warning when WeChat changes its response. */ }
       return $done({});
     });

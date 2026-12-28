@@ -22,9 +22,11 @@
       }
     }
   }
+  const adFlag = value => value === true || value === 1 || value === '1' || value === 'true';
+  const adData = value => adFlag(value) || (value !== null && typeof value === 'object' && !Array.isArray(value));
   function filter(parent, key, keep = () => true) {
     if (!Array.isArray(parent?.[key])) return;
-    const kept = parent[key].filter(item => keep(item) && !(item?.ads_info || item?.ad || item?.is_ad === true ||
+    const kept = parent[key].filter(item => keep(item) && !(adData(item?.ads_info) || adData(item?.ad) || adFlag(item?.is_ad) ||
       ['ad', 'ads', 'ads_info'].includes(item?.model_type)));
     if (kept.length !== parent[key].length) set(parent, key, kept);
   }
@@ -37,10 +39,11 @@
   let cache;
   try { cache = JSON.parse($persistentStore.read(cacheKey) || '[]'); } catch (_) {}
   const recent = list(cache).filter(row => row?.expires > Date.now());
-  const pending = [];
+  const pending = new Map();
+  const mediaKey = (type, id) => JSON.stringify([type, id]);
   function remember(type, id, url) {
     if (id && typeof url === 'string' && /^https?:\/\//i.test(url)) {
-      pending.push({ type, id, url, expires: Date.now() + 15 * 60 * 1000 });
+      pending.set(mediaKey(type, id), { type, id, url, expires: Date.now() + 15 * 60 * 1000 });
     }
   }
   function restore(type, id, obj, key) {
@@ -114,7 +117,7 @@
   } else if (path.endsWith('/note/widgets')) {
     remove(data, 'cooperate_binds', 'generic', 'note_next_step', 'widget_list', 'widgets_nbb', 'widgets_ncb', 'widgets_ndb');
   } else if (path.endsWith('/v2/user/followings/followfeed')) {
-    filter(data, 'items', item => item?.recommend_reason === 'friend_post');
+    filter(data, 'items', item => !item?.recommend_reason || item.recommend_reason === 'friend_post');
   } else if (path.endsWith('/v4/followfeed')) {
     filter(data, 'items', item => item?.recommend_reason !== 'recommend_user');
   } else if (path.endsWith('/recommend/user/follow_recommend')) {
@@ -157,8 +160,14 @@
       }
     }
   }
-  if (pending.length || (Array.isArray(cache) && cache.length > recent.length)) {
-    try { $persistentStore.write(JSON.stringify(pending.concat(recent).slice(0, 64)), cacheKey); } catch (_) {}
+  if (pending.size || (Array.isArray(cache) && cache.length > recent.length)) {
+    // Older caches are newest first and can contain multiple URLs for one media ID.
+    for (const row of recent) {
+      if (pending.size >= 64) break;
+      const key = mediaKey(row.type, row.id);
+      if (!pending.has(key)) pending.set(key, row);
+    }
+    try { $persistentStore.write(JSON.stringify([...pending.values()].slice(0, 64)), cacheKey); } catch (_) {}
   }
   $done(changed ? { body: JSON.stringify(root) } : {});
 })();

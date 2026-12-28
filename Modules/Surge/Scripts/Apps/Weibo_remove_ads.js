@@ -3,8 +3,14 @@
   const url = $request.url.split('?')[0].replace(/\/$/, '').toLowerCase();
   const suffix = url.endsWith('/interface/sdk/sdkad.php') && $response.body.endsWith('OK') ? 'OK' : '';
   const raw = suffix ? $response.body.slice(0, -2) : $response.body;
+  // Keep IDs and cursors as JSON numbers. Pass through on engines without lossless parsing.
+  function preserveNumber(key, value, context) {
+    if (typeof value !== 'number' || Math.abs(value) <= Number.MAX_SAFE_INTEGER) return value;
+    return JSON.rawJSON(context.source);
+  }
+  const reviver = /\d{16}|\d[eE]\+?\d/.test(raw) ? preserveNumber : undefined;
   let obj;
-  try { obj = JSON.parse(raw); } catch (_) { return $done({}); }
+  try { obj = JSON.parse(raw, reviver); } catch (_) { return $done({}); }
   if (!obj || typeof obj !== 'object' || obj.error || (obj.error_code && obj.error_code !== '0') ||
       obj.success === false) return $done({});
 
@@ -12,7 +18,7 @@
     rewrite(url + '?', obj);
   } catch (_) {
     // Keep generic ad filtering if a page layout has changed.
-    obj = JSON.parse(raw);
+    obj = JSON.parse(raw, reviver);
   }
   let body;
   try {
@@ -28,6 +34,15 @@ function isAd(item) {
     [item?.mblogtypename, item?.promotion?.recommend, item?.content_auth_info?.content_auth_title]
       .some(label => label === '广告' || label === '热推') ||
     /(^|_)ad(_|$)/.test(item?.promotion?.type || '');
+}
+
+function isAdComment(item) {
+  return [item, item?.data].some(row => {
+    const type = row?.adType;
+    return isAd(row) || row?.is_ad === '1' || type === true ||
+      (typeof type === 'number' && type > 0) ||
+      (typeof type === 'string' && /^(?:[1-9]\d*|true|ad)$/i.test(type));
+  });
 }
 
 function clean(obj, depth) {
@@ -159,46 +174,26 @@ function rewrite(url, obj) {
     }
   } else if (url.includes("/2/comments/build_comments")) {
     // 评论区
-    if (obj?.datas?.length > 0) {
+    if (Array.isArray(obj.datas)) {
       let newItems = [];
       for (let item of obj.datas) {
-        if (item?.data) {
-          if (!isAd(item?.data)) {
-            if (item?.data?.comment_bubble) {
-              delete item.data.comment_bubble; // 评论气泡
-            }
-            if (item?.data?.comment_bullet_screens_message) {
-              delete item.data.comment_bullet_screens_message; // 评论弹幕
-            }
-            if (item?.data?.hot_icon) {
-              delete item.data.hot_icon; // 热评小图标 弹幕 首评
-            }
-            if (item?.data?.vip_button) {
-              delete item.data.vip_button; // 会员气泡按钮
-            }
-            // 微博伪装评论
-            if (item?.data?.user) {
-              removeAvatar(item?.data); // 头像挂件,关注按钮
-              if (/(超话社区|微博)/.test(item?.data?.user?.name)) {
-                continue;
-              }
-            }
-            // 6为你推荐更多精彩内容 15过滤提示 41评论区氛围调查
-            if ([6, 15, 41].includes(item?.type)) {
-              continue;
-            }
-            if (item.hasOwnProperty("adType")) {
-              continue;
-            }
-            newItems.push(item);
-          }
+        // 6 为你推荐更多精彩内容，15 过滤提示，41 评论区氛围调查。
+        if (isAdComment(item) || [6, 15, 41].includes(item?.type)) continue;
+        if (item?.data && typeof item.data === 'object') {
+          if (item.data.comment_bubble) delete item.data.comment_bubble;
+          if (item.data.comment_bullet_screens_message) delete item.data.comment_bullet_screens_message;
+          if (item.data.hot_icon) delete item.data.hot_icon;
+          if (item.data.vip_button) delete item.data.vip_button;
+          if (item.data.user) removeAvatar(item.data);
         }
+        newItems.push(item);
       }
       obj.datas = newItems;
-    } else if (obj?.root_comments?.length > 0) {
+    }
+    if (Array.isArray(obj.root_comments)) {
       let newItems = [];
       for (let item of obj.root_comments) {
-        if (!isAd(item)) {
+        if (!isAdComment(item)) {
           if (item?.comment_bubble) {
             delete item.comment_bubble; // 评论气泡 新版本
           }
@@ -214,20 +209,16 @@ function rewrite(url, obj) {
           if (item?.data?.vip_button) {
             delete item.data.vip_button; // 会员气泡按钮
           }
-          // 微博伪装评论
-          if (item.user) {
-            removeAvatar(item); // 头像挂件,关注按钮
-            if (["超话社区", "微博视频"].includes(item?.user?.name)) {
-              continue;
-            }
-          }
+          if (item?.user) removeAvatar(item);
           newItems.push(item);
         }
       }
       obj.root_comments = newItems;
-    } else if (obj?.comments?.length > 0) {
+    }
+    if (Array.isArray(obj.comments)) {
       let newItems = [];
       for (let item of obj.comments) {
+        if (isAdComment(item)) continue;
         if (item?.reply_comment?.comment_badge) {
           delete item.reply_comment.comment_badge;
         }

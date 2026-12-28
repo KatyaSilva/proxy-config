@@ -20,6 +20,22 @@ test('Xiaohongshu filters sponsored cards and keeps notes', () => {
   assert.deepEqual(JSON.parse(run(red, { data, cursor: 1 }).body), { data: [data[1]], cursor: 1 });
 });
 
+test('Xiaohongshu distinguishes positive ad flags from zero, false and missing fields', () => {
+  const keep = [{ id: 1, ad: '0' }, { id: 2, ad: 'false' }, { id: 3, is_ad: 0 }, { id: 4 }, { id: 5, ads_info: '0' }];
+  const ads = [{ is_ad: 1 }, { is_ad: '1' }, { is_ad: true }, { ad: 'true' }, { ad: {} }, { ads_info: {} }, { model_type: 'ad' }];
+  assert.deepEqual(JSON.parse(run(red, { data: [...keep, ...ads] }).body).data, keep);
+  assert.deepEqual(run(red, { data: keep }), {});
+});
+
+test('Xiaohongshu keeps ordinary followed posts without a recommendation reason', () => {
+  for (const path of ['v2/user/followings/followfeed', 'v4/followfeed']) {
+    const url = 'https://edith.xiaohongshu.com/api/sns/' + path;
+    const keep = [{ id: 1, model_type: 'note' }, { id: 2, recommend_reason: 'friend_post' }, { id: 3, recommend_reason: null }];
+    const items = [...keep, { recommend_reason: 'recommend_user' }, { id: 5, is_ad: 1 }];
+    assert.deepEqual(JSON.parse(run(url, { data: { items, cursor: 4 } }).body).data, { items: keep, cursor: 4 });
+  }
+});
+
 test('Xiaohongshu enables saving on image notes and keeps unrelated actions intact', () => {
   const root = 'https://edith.xiaohongshu.com/api/sns/';
   const note = { id: '1', red_id: 'user', function_switch: [{ enable: false, reason: '作者已关闭保存' },
@@ -61,6 +77,25 @@ test('Xiaohongshu video, Live Photo and comment save URLs match only their own m
   assert.equal(JSON.parse(photo.body).data.datas[0].url, 'https://example.org/photo');
   const comment = call('v1/interaction/comment/video/download', { video: { video_id: 'v', video_url: 'server' } });
   assert.equal(JSON.parse(comment.body).data.video.video_url, 'https://example.org/comment');
+});
+
+test('Repeated feed loads refresh the URL without evicting other media until 64 distinct entries', () => {
+  const store = new Map();
+  const base = 'https://edith.xiaohongshu.com/api/sns/';
+  const feed = (ids, version) => run(base + 'v4/note/videofeed', { data: ids.map(id => ({
+    id, video_info_v2: { media: { stream: { h264: [{ master_url: 'https://example.org/' + id + '/' + version }] } } },
+  })) }, { store });
+  const get = id => run(base + 'v10/note/video/save', { data: { note_id: id } }, { store });
+  feed(['first'], 1);
+  const ids = Array.from({ length: 8 }, (_, i) => 'v' + i);
+  for (let i = 0; i < 8; i++) feed(ids, i);
+  assert.equal(JSON.parse(get('first').body).data.download_url, 'https://example.org/first/1');
+  assert.equal(JSON.parse(get('v1').body).data.download_url, 'https://example.org/v1/7');
+  feed(Array.from({ length: 55 }, (_, i) => 'more' + i), 1);
+  assert.ok(get('first').body);
+  feed(['last'], 1);
+  assert.deepEqual(get('first'), {});
+  assert.ok(get('v1').body);
 });
 
 test('Video menus keep action metadata and expose one enabled download action on repeated rewrites', () => {
@@ -118,6 +153,34 @@ test('Weibo handles the SDK trailing OK and ordinary preload JSON separately', (
   assert.equal(parsed.ads[0].displaytime, 0);
   const preload = run('https://bootpreload.uve.weibo.com/v2/ad/preload', { ads: [{ display_duration: 5 }] });
   assert.equal(JSON.parse(preload.body).ads[0].display_duration, 0);
+});
+
+test('Weibo preserves long IDs and cursors as numbers, including SDK replies ending in OK', () => {
+  const url = 'https://api.weibo.cn/2/statuses/container_timeline';
+  const post = '{"id":1234567890123456789,"text":"id: 9007199254740993"}';
+  const tail = '],"next_cursor":987654321012345678}';
+  const expected = '{"statuses":[' + post + tail;
+  assert.deepEqual(run(url, expected), {});
+  assert.equal(run(url, '{"statuses":[{"is_ad":1},' + post + tail).body, expected);
+  assert.equal(run(weibo, '{"id":9007199254740993,"show_push_splash_ad":true}OK').body,
+    '{"id":9007199254740993,"show_push_splash_ad":false}OK');
+});
+
+test('Weibo comment layouts keep ordinary usernames and empty ad markers and remove explicit ads', () => {
+  const url = 'https://api.weibo.cn/2/comments/build_comments?count=10';
+  const keep = [{ user: { name: '我的微博日记' }, text: '普通评论' }, { user: { name: '超话社区爱好者' } },
+    { adType: 0 }, { adType: '0' }, { adType: null }, { adType: false }];
+  const ads = [{ is_ad: 1 }, { adType: 2 }, { adType: '1' }, { adType: true }, { title_extra_text: '广告' }];
+  for (const key of ['datas', 'root_comments', 'comments']) {
+    const wrap = row => key === 'datas' ? { data: row } : row;
+    const rows = [...keep, ...ads].map(wrap);
+    const expected = keep.map(wrap);
+    if (key === 'datas') {
+      rows.push({ adType: 0, data: { text: '保留' } }, { adType: 1, data: { text: '推广' } });
+      expected.push({ adType: 0, data: { text: '保留' } });
+    }
+    assert.deepEqual(JSON.parse(run(url, { [key]: rows }).body)[key], expected, key);
+  }
 });
 
 test('Weibo removes marked ads while keeping normal feeds, votes, avatars and follow controls', () => {

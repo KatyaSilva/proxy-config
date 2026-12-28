@@ -1,8 +1,14 @@
 (function () {
   if ($response.status !== 200) return $done({});
+  // Keep order IDs as JSON numbers. Pass through on engines without lossless parsing.
+  function preserveNumber(key, value, context) {
+    if (typeof value !== 'number' || Math.abs(value) <= Number.MAX_SAFE_INTEGER) return value;
+    return JSON.rawJSON(context.source);
+  }
+  const reviver = /\d{16}|\d[eE]\+?\d/.test($response.body) ? preserveNumber : undefined;
   let body;
-  try { body = JSON.parse($response.body); } catch (_) { return $done({}); }
-  if (!body || body.error || body.success === false || (body.code != null && String(body.code) !== '0')) return $done({});
+  try { body = JSON.parse($response.body, reviver); } catch (_) { return $done({}); }
+  if (!body || body.error || body.success === false || (body.code != null && ![0, '0'].includes(body.code))) return $done({});
   const action = $request.url.match(/[?&]functionId=([^&]+)/)?.[1];
   let changed = false;
   if (action === 'start') {
@@ -10,7 +16,7 @@
       body.images = [];
       changed = true;
     }
-    if (body.showTimesDaily > 0) {
+    if (['number', 'string'].includes(typeof body.showTimesDaily) && body.showTimesDaily > 0) {
       body.showTimesDaily = 0;
       changed = true;
     }

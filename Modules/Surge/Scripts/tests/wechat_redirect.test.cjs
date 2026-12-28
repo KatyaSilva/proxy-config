@@ -45,7 +45,8 @@ test('The standalone module enables the redirect by default only for WeChat conf
   const rule = lines[0];
   assert.match(moduleText, /^#!arguments=.*forceRedirect:true/m);
   assert.match(rule, /argument="forceRedirect=\{\{\{forceRedirect\}\}\}"/);
-  assert.match(rule, /\/Scripts\/wechat_redirect\.js,/);
+  const version = moduleText.match(/^#!version=(\d{4}\.\d{2}\.\d{2})$/m)[1].replaceAll('.', '');
+  assert.ok(rule.includes('script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/wechat_redirect.js?v=' + version + ','));
   assert.match(rule, /engine=webview/);
   const re = new RegExp(rule.match(/pattern=\(\?i\)([^,]+)/)[1], 'i');
   for (const host of ['weixin110.qq.com', 'security.wechat.com']) {
@@ -114,5 +115,19 @@ test('Blocked pages retain the warning and resolve only a trusted help endpoint'
   assert.deepEqual(run(input).result, {});
   for (const url of [help.replace('weixin110.qq.com', 'example.org'), help.split('?')[0]]) {
     assert.deepEqual(run({ type: 'block', btns: [{ url }] }).requests, []);
+  }
+});
+
+test('A legacy cache preference cannot redirect blocked pages or forward the destination to an archive', () => {
+  const help = 'https://weixin110.qq.com/cgi-bin/mmspamsupport-bin/newreadtemplate';
+  const input = { type: 'block', btns: [{ url: help }] };
+  const reply = { btns: [{ url: 'https://example.org/?url=' + encodeURIComponent(link) }] };
+  for (const argument of ['forceRedirect=false', 'forceRedirect=true']) {
+    const store = new Map([['UnblockURLinWeChat', JSON.stringify({ useCache: 'true', wechatExportKey: 'fixture' })]]);
+    const res = run(input, { argument, store, reply });
+    assert.deepEqual(res.result, {});
+    assert.deepEqual(res.requests, [help.replace('newreadtemplate', 'redirecthelpcgi') + '?exportkey=fixture']);
+    assert.deepEqual(res.notifications, [link]);
+    assert.equal(store.size, 1);
   }
 });

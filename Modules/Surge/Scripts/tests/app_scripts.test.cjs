@@ -42,6 +42,38 @@ test('JD keeps delivery status and native tabs, Soul only changes the private ch
   assert.equal(matching('https://api-user.soulapp.cn/homepage/diamond/position/info').length, 0);
 });
 
+test('JD removes the delivery banner without rounding numeric IDs or converting strings', () => {
+  const fields = '"orderId":1234567890123456789,"ids":[-9007199254740993,9007199254740993,"9007199254740993"],"price":12.75';
+  const url = jd + 'orderTrackBusiness';
+  const expected = '{"code":0,' + fields + '}';
+  assert.equal(run(url, '{"code":0,"bannerInfo":{},' + fields + '}').body, expected);
+  assert.deepEqual(run(url, expected), {});
+});
+
+test('JD handles unusually large status and counter values without losing the response', () => {
+  assert.deepEqual(run(jd + 'start', '{"code":9007199254740993,"images":[1]}'), {});
+  assert.equal(run(jd + 'start', '{"code":"0","images":[1],"showTimesDaily":9007199254740993}').body,
+    '{"code":"0","images":[],"showTimesDaily":9007199254740993}');
+});
+
+test('Without raw JSON support, JD and Weibo pass through unsafe IDs but still filter ordinary data', () => {
+  for (const [app, url, field] of [
+    [{ matching }, jd + 'deliverLayer', '"bannerInfo":{}'],
+    [loadModule('Weibo_remove_ads'), 'https://api.weibo.cn/2/statuses/show', '"reward_info":{}'],
+  ]) {
+    const code = fs.readFileSync(app.matching(url)[0].file, 'utf8');
+    for (const id of ['9007199254740993', '7']) {
+      const calls = [];
+      vm.runInNewContext(code, {
+        JSON: { parse: JSON.parse, stringify: JSON.stringify },
+        $request: { url }, $response: { status: 200, body: '{"id":' + id + ',' + field + '}' },
+        $done: value => calls.push(JSON.parse(JSON.stringify(value))),
+      }, { timeout: 1000 });
+      assert.deepEqual(calls, [id === '7' ? { body: '{"id":7}' } : {}]);
+    }
+  }
+});
+
 test('Pinduoduo keeps its own JS, pickup data, surrounding HTML and escaped script text', () => {
   const chunk = 'https://pfile.pddpic.com/mdkd/mdkd/_next/static/chunks/9410-b8806e870a26db7d.js';
   const keep = [{ key: 'unknownPackageAction' }, { key: 'fastBindCMobilePreCheck' }, { key: 'queryStationPackageInfo', text: '</script>' }];
