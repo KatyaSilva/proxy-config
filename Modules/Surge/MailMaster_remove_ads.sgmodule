@@ -5,10 +5,7 @@
 #!homepage=https://github.com/KatyaSilva/proxy-config
 
 [Map Local]
-# 拦截 HTTPDNS
-(?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/http\/urlConfig\.do$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
-# 签到任务与扩容推广
+# 签到任务与扩容推广（HTTPDNS urlConfig.do 已在 HTTPDNS 拦截器中覆盖）
 (?i)^https:\/\/dashi\.163\.com\/task-center-api\/fapi\/task\/list$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/appconf\.mail\.163\.com\/mailoperating\/mailmaster\/api\/operator\/get$ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 

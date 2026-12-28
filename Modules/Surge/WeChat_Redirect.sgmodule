@@ -5,7 +5,7 @@
 #!arguments-desc=forceRedirect 控制微信普通外链，默认 true 跳过确认页，填 false 保留原页面并通过通知打开。支付宝链接仍需点按通知。请只打开可信链接。
 
 [Script]
-微信_外部链接解锁 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/wechat_redirect.js?v=20261229, requires-body=true, max-size=-1, engine=webview, timeout=10, argument="forceRedirect={{{forceRedirect}}}"
+微信_外部链接解锁 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/wechat_redirect.js?v=20261229, requires-body=true, max-size=1048576, engine=webview, timeout=10, argument="forceRedirect={{{forceRedirect}}}"
 
 [MITM]
 hostname = %APPEND% weixin110.qq.com, security.wechat.com

@@ -21,7 +21,9 @@ test('Retired collection and dropped app files are removed and every ad module d
 
   for (const mod of loadedAdModules) {
     assert.match(mod.source, /^#!category=去广告$/m, mod.name + ' missing #!category=去广告');
+    assert.doesNotMatch(mod.source, /max-size=-1\b/, mod.name + ' must not use unbounded max-size=-1');
   }
+  assert.doesNotMatch(loadModule('WeChat_Redirect').source, /max-size=-1\b/);
 
   const files = new Set();
   for (const mod of loadedAppModules) {
