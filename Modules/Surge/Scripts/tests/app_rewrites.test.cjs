@@ -50,7 +50,19 @@ test('MailMaster, Quark, Pinduoduo and Amap retain tools, membership, categories
   assert.deepEqual(rewrite('api.pinduoduo.com/order/detail', { marketing_banner_vo: {}, shipping: { status: 3 } }),
     { shipping: { status: 3 } });
   assert.deepEqual(rewrite('m5.amap.com/ws/shield/frogserver/aocs/updatable/1?x',
-    { data: { splashscreen: {}, EndNaviC3AdCard: 1, wallet: 42, giftEntryConfig: 1 } }), { data: { wallet: 42, giftEntryConfig: 1 } });
+    { data: { splashscreen: {}, EndNaviC3AdCard: 1, adStatementConfig: 1, feedback_banner: 1, wallet: 42, giftEntryConfig: 1 } }),
+    { data: { wallet: 42, giftEntryConfig: 1 } });
+  assert.deepEqual(rewrite('m5-zb.amap.com/ws/boss/car/order/content_info?x',
+    { data: { lubanData: { popup: {}, kingToolBoxBubble: 1, kingToolBox: { dataList: [1] } } } }),
+    { data: { lubanData: { kingToolBox: { dataList: [1] } } } });
+  assert.deepEqual(rewrite('m5-zb.amap.com/ws/amap/hitch/passenger/content_info?x',
+    { data: { lubanData: { banner: {}, routes: [1] } } }),
+    { data: { lubanData: { routes: [1] } } });
+  assert.deepEqual(rewrite('m5.amap.com/ws/smartui/near_recommend?x',
+    { data: { operation_activity: {}, pois: [{ id: 1 }] } }),
+    { data: { pois: [{ id: 1 }] } });
+  assert.equal(matching('https://games.mobileapi.hupu.com/3/8.0.86/bplapi/banner/getLocationBanners').length, 1);
+  assert.equal(matching('https://games.mobileapi.hupu.com/3/9.2.15/bplapi/banner/getLocationBanners').length, 1);
 });
 
 test('Damai hides ad lists while preserving movie releases, event listings, tickets and updates', () => {
