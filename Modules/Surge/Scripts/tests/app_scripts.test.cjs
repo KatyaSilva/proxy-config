@@ -7,7 +7,12 @@ const vm = require('node:vm');
 const { scripts, run, matching, loadModule } = require('./collection.cjs');
 
 test('All referenced scripts are in the repository and compile without legacy dependencies', () => {
-  const all = [...scripts, ...loadModule('RedPaper_remove_ads').scripts, ...loadModule('Weibo_remove_ads').scripts];
+  const all = [
+    ...scripts,
+    ...loadModule('RedPaper_remove_ads').scripts,
+    ...loadModule('Weibo_remove_ads').scripts,
+    ...loadModule('Soul_remove_ads').scripts,
+  ];
   const files = new Set(all.map(rule => rule.file));
   for (const app of ['虎扑', '小红书', '微博', '拼多多', '京东', 'Soul', '山姆']) {
     assert.ok(all.some(rule => rule.name.startsWith(app + '_')), app);
@@ -22,24 +27,17 @@ test('All referenced scripts are in the repository and compile without legacy de
 const hupu = 'https://games.mobileapi.hupu.com/1/1.2.34/buffer/hotList';
 const pdd = 'https://m.pinduoduo.net/mdkd/package?from_app_scan=1';
 const jd = 'https://api.m.jd.com/client.action?functionId=';
-const soul = 'https://api-user.soulapp.cn/chat/limitInfo';
 
 test('Hupu filters promotions and preserves feed items', () => {
   const result = { topBanner: {}, items: [{ id: 3 }] };
   assert.deepEqual(JSON.parse(run(hupu, { result }).body), { result: { items: result.items } });
 });
 
-test('JD keeps delivery status and native tabs, Soul only changes the private chat limit', () => {
+test('JD keeps delivery status and native tabs', () => {
   const floors = [{ mId: 'jdDeliveryBanner' }, { mId: 'status', id: 'demo' }];
   assert.deepEqual(JSON.parse(run(jd + 'deliverLayer', { floors, order: 9 }).body), { floors: [floors[1]], order: 9 });
   const home = { floorList: [{ type: 'topRotate' }, { type: 'bottomXview' }, { type: 'recommend' }], webViewFloorList: [1] };
   assert.deepEqual(JSON.parse(run(jd + 'welcomeHome', home).body), { ...home, floorList: [home.floorList[0], home.floorList[2]] });
-  const data = { limit: true, quota: 1, other: [{ code: 'SHOP' }] };
-  assert.deepEqual(JSON.parse(run(soul, { data }).body), { data: { ...data, limit: false } });
-  for (const body of [{ data: { limit: false } }, { data: { limit: 'unknown' } }, { success: false, data }]) {
-    assert.deepEqual(run(soul, body), {});
-  }
-  assert.equal(matching('https://api-user.soulapp.cn/homepage/diamond/position/info').length, 0);
 });
 
 test('JD removes the delivery banner without rounding numeric IDs or converting strings', () => {
@@ -90,7 +88,7 @@ test('Pinduoduo keeps its own JS, pickup data, surrounding HTML and escaped scri
 });
 
 test('Failures, malformed payloads and unrecognized pickup pages pass through once', () => {
-  for (const url of [hupu, pdd, jd + 'start', soul]) {
+  for (const url of [hupu, pdd, jd + 'start']) {
     for (const bad of ['', 'bad json', '<html>error</html>']) assert.deepEqual(run(url, bad), {});
     assert.deepEqual(run(url, { data: {}, result: {} }, { status: 503 }), {});
   }

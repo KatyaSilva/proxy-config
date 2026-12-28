@@ -14,14 +14,24 @@ function rewrite(url, body) {
   return JSON.parse(result.stdout);
 }
 
-test('Removed Coolapk and Luckin endpoints bypass all response and local rules', () => {
+test('Removed Coolapk, Luckin and extracted standalone app endpoints bypass collection rules', () => {
   for (const path of ['feed/detail', 'feed/replyList', 'main/dataList', 'page/dataList', 'main/indexV8', 'main/init']) {
     assert.equal(matching('https://api.coolapk.com/v6/' + path + '?x').length, 0);
   }
-  for (const host of ['capi','ecapi','capisk']) {
+  for (const host of ['capi', 'ecapi', 'capisk']) {
     for (const path of ['app/adposNew', 'menu/contactor/modules', 'homePage/contactor/modules']) {
       assert.equal(matching('https://' + host + '.lkcoffee.com/resource/m/sys/' + path).length, 0);
     }
+  }
+  for (const url of [
+    'https://m5.amap.com/ws/valueadded/alimama/splash_screen?x',
+    'https://acs.m.goofish.com/gw/mtop.taobao.idlehome.home.nextfresh/1.0/',
+    'https://cards.iqiyi.com/views_home/3.0/qy_home?x',
+    'https://conf.diditaxi.com.cn/homepage/v1/other/fast?x',
+    'https://pan.baidu.com/feed/kingkongdistrict?x',
+    'https://api-user.soulapp.cn/chat/limitInfo',
+  ]) {
+    assert.equal(matching(url).length, 0, url);
   }
 });
 
@@ -32,16 +42,7 @@ test('Reddit ad filtering leaves content visibility preferences, NSFW data and r
   assert.deepEqual(rewrite('gql.reddit.com/', input), { commentsPageAds: [], edges: [keep] });
 });
 
-test('Xianyu and iQiyi filter advertising cards without restricting menus or organic types', () => {
-  const cards = [{ alias_name: 'focus' }, { alias_name: 'play_chat_entrance' }, { alias_name: 'unknown' }];
-  assert.deepEqual(rewrite('cards.iqiyi.com/views_home/3.0/qy_home?test', { cards: [...cards, { alias_name: 'ad_trueview' }] }), { cards });
-  const sections = [{ template: { name: 'new' } }, { data: { clickParam: { args: { cardType: 'item' } } } }];
-  const input = { data: { sections: [...sections, { data: { clickParam: { args: { cardType: 'mamaAD' } } } }], homeTopList: [1] } };
-  assert.deepEqual(rewrite('acs.m.goofish.com/gw/mtop.taobao.idlehome.home.nextfresh/1.0/', input),
-    { data: { sections, homeTopList: [1] } });
-});
-
-test('MailMaster, Quark, Pinduoduo and Amap retain tools, membership, categories and reminders', () => {
+test('MailMaster, Quark, Pinduoduo and Hupu retain tools, membership, categories and reminders', () => {
   const config = [{ functionName: 'new', result: { tools: [{ name: '工具' }] } }];
   assert.deepEqual(rewrite('appconf.mail.163.com/mailmaster/api/config/function.do',
     { data: { config: [...config, { functionName: 'Function-AD' }] } }), { data: { config } });
@@ -49,18 +50,6 @@ test('MailMaster, Quark, Pinduoduo and Amap retain tools, membership, categories
     { result: { cms_homepage_push_banner_config: {}, cms_navi_category: [1] } }), { result: { cms_navi_category: [1] } });
   assert.deepEqual(rewrite('api.pinduoduo.com/order/detail', { marketing_banner_vo: {}, shipping: { status: 3 } }),
     { shipping: { status: 3 } });
-  assert.deepEqual(rewrite('m5.amap.com/ws/shield/frogserver/aocs/updatable/1?x',
-    { data: { splashscreen: {}, EndNaviC3AdCard: 1, adStatementConfig: 1, feedback_banner: 1, wallet: 42, giftEntryConfig: 1 } }),
-    { data: { wallet: 42, giftEntryConfig: 1 } });
-  assert.deepEqual(rewrite('m5-zb.amap.com/ws/boss/car/order/content_info?x',
-    { data: { lubanData: { popup: {}, kingToolBoxBubble: 1, kingToolBox: { dataList: [1] } } } }),
-    { data: { lubanData: { kingToolBox: { dataList: [1] } } } });
-  assert.deepEqual(rewrite('m5-zb.amap.com/ws/amap/hitch/passenger/content_info?x',
-    { data: { lubanData: { banner: {}, routes: [1] } } }),
-    { data: { lubanData: { routes: [1] } } });
-  assert.deepEqual(rewrite('m5.amap.com/ws/smartui/near_recommend?x',
-    { data: { operation_activity: {}, pois: [{ id: 1 }] } }),
-    { data: { pois: [{ id: 1 }] } });
   assert.equal(matching('https://games.mobileapi.hupu.com/3/8.0.86/bplapi/banner/getLocationBanners').length, 1);
   assert.equal(matching('https://games.mobileapi.hupu.com/3/9.2.15/bplapi/banner/getLocationBanners').length, 1);
 });
@@ -73,13 +62,11 @@ test('Damai hides ad lists while preserving movie releases, event listings, tick
   assert.deepEqual(matching('https://' + root + 'damai.mec.aristotle.get/1.0/'), []);
 });
 
-test('Dewu, Keep, Didi and 12306 suppress only identified ads', () => {
+test('Dewu, Keep and 12306 suppress only identified ads', () => {
   const list = rows => ({ data: { orderList: [{ noteDesc: '待发货', commonNoteList: rows }] } });
   const notes = [{ type: 10 }, { type: 1, recommendProductInfo: {} }];
   assert.deepEqual(rewrite('app.dewu.com/api/v1/app/biz-aggregate/order/buyerOrderList/agg', list([...notes, { isAd: true }])), list(notes));
   assert.deepEqual(rewrite('api.gotokeep.com/op-engine-webapp/v1/configs', { data: { hotFeedSpotAdRequestMoment: 1, tabs: [8] } }),
     { data: { tabs: [8] } });
-  assert.deepEqual(rewrite('conf.diditaxi.com.cn/homepage/v1/other/slow?x',
-    { data: { order_cards: { new_loss_banner_card: {}, call_car_card_80: 1 } } }), { data: { order_cards: { call_car_card_80: 1 } } });
   assert.deepEqual(rewrite('ad.12306.cn/ad/ser/getAdList', { materialsList: [1], advertParam: {}, trace: 8 }), { trace: 8 });
 });

@@ -16,7 +16,7 @@ const app = { id: 'HUPU', name: '虎扑去广告' };
 
 test('the KeLee baseline covers both standalone adapters and the remaining collection', () => {
   const root = path.join(__dirname, '../..');
-  const collection = ['App_remove_ads', 'RedPaper_remove_ads', 'Weibo_remove_ads']
+  const collection = ['App_remove_ads', 'RedPaper_remove_ads', 'Weibo_remove_ads', 'Soul_remove_ads']
     .map(name => fs.readFileSync(path.join(root, name + '.sgmodule'), 'utf8')).join('\n');
   const files = new Set([...collection.matchAll(/script-path=[^,\s]+\/Scripts\/Apps\/(\w+_remove_ads\.js)/g)]
     .map(m => m[1]));

@@ -1,11 +1,8 @@
 #!name=各软件去广告合集
-#!version=2026.12.29.1
-#!desc=Reddit、虎扑、航旅纵横、得物、闲鱼、爱奇艺、微信公众号、网易邮箱大师、拼多多、夸克、京东、高德地图、滴滴、百度网盘、12306、Keep、QQ音乐、Soul、大麦、飞猪旅行、同花顺、永辉线上超市、山姆会员商店去广告。保留 Soul 私聊限制处理。
+#!version=2026.12.29.2
+#!desc=Reddit、虎扑、航旅纵横、得物、微信公众号、网易邮箱大师、拼多多、夸克、京东、12306、Keep、QQ音乐、大麦、飞猪旅行、同花顺、永辉线上超市、山姆会员商店去广告。
 
 [Rule]
-
-# 滴滴
-DOMAIN,adtrack.xiaojukeji.com,REJECT
 
 # Keep
 DOMAIN,kad.gotokeep.com,REJECT
@@ -19,12 +16,6 @@ DOMAIN,adexpo.tencentmusic.com,REJECT
 DOMAIN,adclick.tencentmusic.com,REJECT
 DOMAIN,tmeadquic.y.qq.com,REJECT
 
-# Soul
-DOMAIN,ad-h5-cdn.soulapp.cn,REJECT
-DOMAIN,ad-h5-station-cdn.soulapp.cn,REJECT
-DOMAIN,ad-r.soulapp.cn,REJECT
-DOMAIN,soul-ad.soulapp.cn,REJECT
-
 # 永辉线上超市
 URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_screen-[^\/?]+(?:\?.*)?$",REJECT
 
@@ -35,28 +26,11 @@ URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_sc
 (?i)^https:\/\/goblin\.hupu\.com\/\d\/\d\.\d\.\d+\/interfaceAd\/getOther\/batch data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 (?i)^https:\/\/games\.mobileapi\.hupu\.com\/\d+\/\d+\.\d+\.\d+\/bplapi\/banner\/getLocationBanners data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
-# 闲鱼
-(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
 # 微信公众号
 (?i)^https:\/\/mp\.weixin\.qq\.com\/mp\/getappmsgad(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
-# 高德地图
-(?i)^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource(\/home)?\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-(?i)^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
-# 滴滴
-(?i)^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/mget(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
-# 百度网盘
-(?i)^https:\/\/pan\.baidu\.com\/rest\/\d\.\d\/pcs\/adv\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
 # Keep
 (?i)^https:\/\/api\.gotokeep\.com\/op-engine-webapp\/v1\/ad\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
-
-# Soul
-(?i)^https:\/\/ssp\.soulapp\.cn\/api\/q(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
 
 # 得物
 ^https?:\/\/app\.dewu\.com\/api\/v1\/app\/advertisement\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
@@ -71,17 +45,6 @@ URL-REGEX,"^http:\/\/image\.yonghuivip\.com\/image\/shensuan\/\d+-img_fp_full_sc
 # Reddit
 http-response-jq (?i)^https?:\/\/gql(?:-fed)?\.reddit\.com(?:\/|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (def ad: .__typename? == "AdPost" or .isAdPost? == true or (.adPayload? | type) == "object" or ((.cells? | type) == "array" and any(.cells[]; .__typename? == "AdMetadataCell" or .isAdPost? == true)); walk(if type == "array" then map(select(if type == "object" then (ad or (.node | ad)) | not else true end)) elif type == "object" and (.commentsPageAds | type) == "array" then .commentsPageAds = [] else . end)) catch $original else . end'
 
-# 闲鱼
-http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.data.clickParam.args.cardType == "mamaAD" or .template.cardEnum == "ads") | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.newitem\.page\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.data.clickParam.args.cardType == "mamaAD" or .template.cardEnum == "ads") | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.data.clickParam.args.cardType == "mamaAD" or .template.cardEnum == "ads") | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select(if type == "object" then (.data.item.main.exContent.dislikeFeedback.clickParam.args.bizType == "ad") | not else true end)) else . end) catch $original else . end'
-
-# 爱奇艺
-http-response-jq (?i)^https?:\/\/cards\.iqiyi\.com\/(?:views_home\/3\.0\/qy_home|views_category\/3\.0\/category_home|waterfall(?:-plt)?\/3\.0\/feed|views_plt\/3\.0\/player_tabs_v2|views_search\/3\.0\/hot_query_search)\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.cards | type) == "array" then .cards |= map(select(if type == "object" then (.alias_name | IN("ad_mobile_flow","ad_trueview","play_vip_promotion","play_ad_no_vip","search_mid_text_ad")) | not else true end)) else . end) catch $original else . end'
-http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.content.resource | type) == "object" then .content.resource |= del(.cast_device_ad) else . end | if (.content.switchs.app_ad | type) == "object" then .content.switchs.app_ad |= with_entries(if (.key | IN("app_ad_enable","app_ad_duration")) then .value = 0 else . end) else . end) catch $original else . end'
-http-response-jq (?i)^https?:\/\/(kjp|t7z)\.cupid\.iqiyi\.com\/mixer\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (del(.adSlots)) catch $original else . end'
-
 # 网易邮箱大师
 http-response-jq (?i)^https:\/\/appconf\.mail\.163\.com\/mailmaster\/api\/config\/function\.do$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.config | type) == "array" then .data.config |= map(select(if type == "object" then (.functionName == "Function-AD") | not else true end)) else . end) catch $original else . end'
 
@@ -90,15 +53,6 @@ http-response-jq (?i)^https:\/\/api\.pinduoduo\.com\/order\/ 'if type == "object
 
 # 夸克
 http-response-jq (?i)^https:\/\/open-cms-api\.quark\.cn\/open-cms\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.result | type) == "object" then .result |= del(.cms_homepage_push_banner_config, .cms_sK_home_top_banner, .cms_quark_buygive_home_modal_config, .cms_cloud_drive_activity_window, .cms_cloud_drive_vip_pop_url) else . end) catch $original else . end'
-
-# 高德地图
-http-response-jq (?i)^https:\/\/m5\.amap\.com\/ws\/shield\/frogserver\/aocs\/updatable\/1\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.adStatementConfig, .adCustomerRetainArchitecture, .adImEntryConfig, .adVenueConfig, .adPerfSwitch, .EndNaviC3AdCard, .infoCpcReport, .hotsaleConfig, .marketing_resource_config, .splashscreen, .SplashScreenControl, .splashview_config, .feedback_banner, .TrainOrderBanner, .nearby_business_popup, .shortcut_popup_frequency, .tel_retention_popup, .hotel_activity, .taxi_activity, .sportsActivityConfig) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/m5-zb\.amap\.com\/ws\/boss\/car\/order\/content_info\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.lubanData | type) == "object" then .data.lubanData |= del(.kingToolBoxBubble, .popup) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/m5-zb\.amap\.com\/ws\/amap\/hitch\/passenger\/content_info\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.lubanData | type) == "object" then .data.lubanData |= del(.banner) else . end) catch $original else . end'
-http-response-jq (?i)^https:\/\/m5\.amap\.com\/ws\/smartui\/near_recommend\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.operation_activity) else . end) catch $original else . end'
-
-# 滴滴
-http-response-jq (?i)^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v\d\/other\/slow\? 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.order_cards | type) == "object" then .data.order_cards |= del(.new_loss_banner_card) else . end) catch $original else . end'
 
 # 12306
 http-response-jq (?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (del(.materialsList, .advertParam)) catch $original else . end'
@@ -134,9 +88,6 @@ http-response-jq ^https?:\/\/app\.dewu\.com\/api\/v1\/app\/biz-aggregate\/order\
 # 12306
 12306_活动横幅 = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/app_compat.js?v=20261226.2, timeout=10
 
-# Soul
-Soul_私聊限制处理 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|chat-live|post)\.soulapp\.cn\/chat\/limitInfo(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Soul_remove_ads.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
-
 # 同花顺
 同花顺_推荐广告 = type=http-response, pattern=^https:\/\/recommend\.10jqka\.com\.cn\/app\/discover\/api\/v1\/recommend, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/app_compat.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
@@ -147,4 +98,4 @@ Soul_私聊限制处理 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|
 山姆_开屏与页面广告 = type=http-response, pattern=^https:\/\/api-sams\.walmartmobile\.cn\/api\/v\d+\/sams\/(?:sams-user\/screen_promotion\/(?:get_valid_list|get)|channel\/portal\/AdgroupData\/(?:queryNonmemberAd|queryAdgroup)|(?:[^\/?]+\/)*(?:batchGetDiscoverModuleData|getPageModuleData|homePageRecommendByLocation))\/?(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/SamsClub.js?v=20261226.2, requires-body=true, max-size=4194304, timeout=10
 
 [MITM]
-hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, app.dewu.com, acs.m.goofish.com, g-acs.m.goofish.com, cards.iqiyi.com, iface2.iqiyi.com, kjp.cupid.iqiyi.com, t7z.cupid.iqiyi.com, mp.weixin.qq.com, appconf.mail.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, api.m.jd.com, m5.amap.com, m5-zb.amap.com, conf.diditaxi.com.cn, res.xiaojukeji.com, pan.baidu.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, api-*.soulapp.cn, post.soulapp.cn, chat-live.soulapp.cn, ssp.soulapp.cn, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn, acs.m.taobao.com, guide-acs.m.taobao.com
+hostname = %APPEND% gql.reddit.com, gql-fed.reddit.com, games.mobileapi.hupu.com, fairy.mobileapi.hupu.com, goblin.hupu.com, 114.115.217.129, home.umetrip.com, app.dewu.com, mp.weixin.qq.com, appconf.mail.163.com, api.pinduoduo.com, m.pinduoduo.net, open-cms-api.quark.cn, api.m.jd.com, ad.12306.cn, mobile.12306.cn, api.gotokeep.com, recommend.10jqka.com.cn, api.yonghuivip.com, api-sams.walmartmobile.cn, acs.m.taobao.com, guide-acs.m.taobao.com

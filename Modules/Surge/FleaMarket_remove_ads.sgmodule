@@ -1,0 +1,78 @@
+#!name=闲鱼去广告
+#!desc=移除闲鱼开屏广告、首页与商品信息流广告、关注推荐、搜索词与行情热点、签到及悬浮广告，精简我的页面与订单详情。需启用重写、Map Local 及 MITM。
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Map Local]
+# 开屏广告
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 首页 - 左上角签到、右下角悬浮广告、底栏动态发布球、同城标签红点
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.user\.strategy\.list\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 商品详情 - 为你推荐
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.recommend\.list\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 本地 - 右上角附近提示
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.near\.by\.corner\.info\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 我的页面 - 商品推广
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.item\.buy\.feeds\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 搜索填充词
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.shade\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+# 消息 - 可能感兴趣的人
+(?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.playboy\.recommend\/ data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 首页 - 顶部横幅小部件、推荐信息流广告
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.nextfresh\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data.homeTopList | type) == "array" then .data.homeTopList |= map(select(if type == "object" then .sectionType == "kingkongDo" else false end)) else . end) | (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.data.clickParam.args.cardType? as $ct | ($ct != "homeMultiBanner" and $ct != "mamaAD")) and ((.template.name? | type) == "string") and (.template.name == "idlefish_home_new_commodity_card" or (.template.name | contains("fish_home_tags_item_card"))) else false end)) else . end)) catch $original else . end'
+
+# 首页 - 顶部横幅小部件
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.widget\.refresh\.get\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.homeTopList | type) == "array" then .data.homeTopList |= map(select(if type == "object" then .sectionType == "kingkongDo" else false end)) else . end) catch $original else . end'
+
+# 首页 - 新版首页顶部小部件
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.home\.whale\.modulet\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.container.sections | type) == "array" then .data.container.sections |= map(select(if type == "object" then .template.name? == "fish_home_miniapp" else false end)) else . end) catch $original else . end'
+
+# 首页 - 关注列表推荐
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.fun\.follow\.feed\.list\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then .cardType == 2001 else false end)) else . end) catch $original else . end'
+
+# 首页 - 广场信息流推广
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.community\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.feedsList | type) == "array" then .data.feedsList |= map(select(if type == "object" then (.template.name? | IN("idlefish_home_new_commodity_card","idlefish_home_new_content_card")) else false end)) else . end) catch $original else . end'
+
+# 顶部 - 新发信息流广告
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.newitem\.page\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.data.clickParam.args.cardType? as $ct | $ct != "banner" and $ct != "mamaAD") else true end)) else . end) catch $original else . end'
+
+# 本地 - 广告横幅、附近优惠
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.flow\.plat\.section\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.data.components | type) == "array" then .data.data.components |= map(select(if type == "object" and (.data | type) == "object" and (.data.template | type) == "object" and (.data.template.name | type) == "string" then (.data.template.name | contains("fish_city_kingkong")) else false end)) else . end) catch $original else . end'
+
+# 本地 - 广告横幅、附近优惠（新版）
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\.top\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.data.components | type) == "array" then .data.data.components |= map(select(if type == "object" then .key == "fish_home_second_stage_top_cardV3" else false end)) else . end) catch $original else . end'
+
+# 本地 - 信息流广告
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.local\.home\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.sections | type) == "array" then .data.sections |= map(select(if type == "object" then (.template.cardEnum? != "ads") and (.cardType == "common") else false end)) else . end) catch $original else . end'
+
+# 我的页面 - 顶部提示、卡片推广、横幅广告与服务入口精简
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.idle\.user\.page\.my\.adapter\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data.container.sections | type) == "array" then .data.container.sections |= (map(select(if type == "object" then ((.template.name? // "") | test("^my_fy[0-9]+_(header|user_info|trade|appraise|tools)$")) else false end)) | map(if (.item | type) == "object" then .item |= (if (.level | type) == "object" and (.level.exContent | type) == "object" and (.level.exContent | has("tips")) then del(.level) else . end) else . end) | map(if .sectionBizCode == "entry2025" and (try (.item.tool.exContent.tools | type == "array") catch false) then .item.tool.exContent.tools |= ([[.[][]? | select(type == "object" and (.exContent.id? | IN(5,39,6,30,29,2,32,3,1)))] | sort_by(. as $item | ([5,39,6,30,29,2,32,3,1] | index($item.exContent.id))) | [range(0;length;5) as $i | .[$i:$i+5]]][]) else . end)) else . end) | (if (.data | type) == "object" then .data |= del(.ability) else . end)) catch $original else . end'
+
+# 首页 - 顶部标签
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.home\.circle\.list\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data.circleList | type) == "array" then .data.circleList |= map(if type == "object" and (.showInfo | type) == "object" then .showInfo |= del(.titleImage, .atmosphereImageUrl) else . end) else . end) | (if (.data.next.headList | type) == "array" then .data.next.headList |= map(select(if type == "object" then (.bizCode | IN("main","market","IDLE_CIRCLE")) else false end) | if (.showInfo | type) == "object" then .showInfo |= del(.rightTagImage) else . end) else . end)) catch $original else . end'
+
+# 首页 - 集市顶部区域
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlehome\.magic\.home\.page\.list\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data | type) == "object" then .data |= del(.topList) else . end) catch $original else . end'
+
+# 搜索结果广告与红包
+http-response-jq (?i)^https:\/\/g-acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try ((if (.data | type) == "object" then .data |= del(.resultPrefixBar) else . end) | (if (.data.resultList | type) == "array" then .data.resultList |= map(select(if type == "object" then (.data.item.main.exContent.dislikeFeedback.clickParam.args.bizType? == "ad") | not else true end)) else . end)) catch $original else . end'
+
+# 搜索页面 - 闲鱼行情热点
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.search\.discover\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.resultList | type) == "array" then .data.resultList |= map(select(if type == "object" then .type != "MarketHotSpot" else true end)) else . end) catch $original else . end'
+
+# 搜索页面 - 搜索词推广
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlemtopsearch\.item\.search\.activate\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.cardList | type) == "array" then .data.cardList |= map(if type == "object" and (.cardData | type) == "object" and (.cardData | has("hotwords")) then .cardData |= del(.hotwords) else . end) else . end) catch $original else . end'
+
+# 订单 - 订单详情精简
+http-response-jq (?i)^https:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idle\.trade\.full\.info\/ 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (.data.components | type) == "array" then .data.components |= map(select(if type == "object" then (.render | IN("orderStatusVO","addressInfoVO","orderInfoVO")) else false end)) else . end) catch $original else . end'
+
+[MITM]
+hostname = %APPEND% acs.m.goofish.com, g-acs.m.goofish.com

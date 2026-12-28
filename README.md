@@ -46,7 +46,7 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 
 ## Surge 模块
 
-复制模块名称的链接，在 Surge 中通过 URL 安装。旧版合集用户请先更新合集，再按需单独订阅小红书、微博、淘宝和优酷。
+复制模块名称的链接，在 Surge 中通过 URL 安装。旧版合集用户请先更新合集，再按需单独订阅高德地图、闲鱼、爱奇艺、滴滴、百度网盘、Soul、小红书、微博、淘宝和优酷。
 
 淘宝和优酷由杏九维护。两份原版在搜索推荐接口上有重叠，同时启用时请留意搜索推荐的过滤效果。
 
@@ -54,7 +54,13 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 | --- | --- |
 | [通用增强配置](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/General_Enhanced.sgmodule) | Mac / iOS 双端通用增强：跳过局域网与敏感网银代理、为 NTP / 游戏联机 / 运营商一键登录 / 常用音乐返回真实 IP、保护证书锁定域名不被 MITM 打断。 |
 | [广告平台拦截器](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BlockAdvertisers.sgmodule) | 拦截第三方广告平台，放在去广告模块最上方。 |
-| [各软件去广告合集](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/App_remove_ads.sgmodule) | 过滤 23 款 App 的开屏、弹窗和信息流广告，保留 Soul 私聊限制处理。 |
+| [各软件去广告合集](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/App_remove_ads.sgmodule) | 过滤 17 款常用 App 的开屏、弹窗和信息流广告（高德、闲鱼、爱奇艺、滴滴、百度网盘、Soul 已拆分为独立模块）。 |
+| [高德地图去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Amap_remove_ads.sgmodule) | 移除开屏、首页横幅/推荐、搜索填充词、打车弹窗与地点货架广告，精简工具栏、消息列表和我的页面。 |
+| [闲鱼去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/FleaMarket_remove_ads.sgmodule) | 移除开屏、首页/本地/搜索信息流广告、关注推荐、签到悬浮广告与行情热点，精简我的页面与订单详情。 |
+| [爱奇艺去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/iQiYi_remove_ads.sgmodule) | 移除开屏、播放、焦点图、瀑布流、搜索、评论区广告与青少年弹窗，精简底栏、顶栏和我的页面。 |
+| [滴滴去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/DiDi_remove_ads.sgmodule) | 移除开屏、弹窗、横幅、目的地填充及代驾/顺风车/青桔/送货促销，精简首页标签、功能区和我的页面。 |
+| [百度网盘去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/BaiduNetDisk_remove_ads.sgmodule) | 移除开屏、首页/传输页广告、弹窗及热搜推荐，精简工具栏入口。 |
+| [Soul 去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Soul_remove_ads.sgmodule) | 移除开屏、热 Soul 话题、评论区礼物榜、更新与青少年弹窗、星球游戏推广，精简广场标签并解除私聊限制。 |
 | [小红书增强](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/RedPaper_remove_ads.sgmodule) | 过滤广告、直播和带货卡片，隐藏热搜与推荐关注，开放图片、视频及实况照片下载和去水印。 |
 | [微博去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Weibo_remove_ads.sgmodule) | 清理信息流、评论、视频和搜索广告，精简标签、个人页、超话和消息，隐藏投票并关闭视频自动连播。 |
 | [淘宝去广告](https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.sgmodule) | 杏九维护。清理广告和底栏视频角标，可自定义首页频道。 |

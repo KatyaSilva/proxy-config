@@ -1,0 +1,34 @@
+#!name=Soul去广告
+#!desc=移除 Soul 开屏广告、热 Soul 话题、评论区礼物榜、更新提示、青少年弹窗、我的页面推广与星球游戏推广，精简广场标签并解除私聊限制。需启用重写、Map Local、脚本及 MITM。
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+# 广告下发
+DOMAIN,ad-h5-cdn.soulapp.cn,REJECT
+DOMAIN,ad-h5-station-cdn.soulapp.cn,REJECT
+DOMAIN,ad-r.soulapp.cn,REJECT
+DOMAIN,soul-ad.soulapp.cn,REJECT
+
+# 广告域名 IP 查询（47.110.187.87/32 已在广告平台拦截器中覆盖）
+IP-CIDR,47.56.131.76/32,REJECT,no-resolve
+IP-CIDR,47.97.215.55/32,REJECT,no-resolve
+IP-CIDR,47.99.42.29/32,REJECT,no-resolve
+IP-CIDR,47.243.147.125/32,REJECT,no-resolve
+IP-CIDR,120.27.235.201/32,REJECT,no-resolve
+IP-CIDR,121.196.197.147/32,REJECT,no-resolve
+
+[Map Local]
+# 开屏广告与星球直播推荐
+(?i)^https:\/\/ssp\.soulapp\.cn\/api\/q(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/chat-live\.soulapp\.cn\/live\/planet\/recListV2(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+# 话题推广、礼物榜、更新提示、青少年弹窗与引导卡片
+http-response-jq (?i)^https:\/\/(?:api-\w+|gateway-mobile-gray|post)\.soulapp\.cn\/(?:furion\/position\/content|hot\/soul\/rank|mobile\/app\/version\/queryIos|official\/scene\/module|teenager\/config|v2\/post\/gift\/list|v\d\/post\/homepage\/guide\/card)(?:\?|$) 'if type == "object" and .success != false and .error == null and ((.code | type) != "number" or .code >= 0) then . as $original | try (if (has("status") or has("code") or has("success") or has("message")) and has("data") then del(.data) else . end) catch $original else . end'
+
+[Script]
+Soul_去广告与精简 = type=http-response, pattern=(?i)^https:\/\/(?:api-\w+|chat-live|post)\.soulapp\.cn\/(?:chat\/limitInfo|chatroom\/chatClassifyRoomList|homepage\/diamond\/position\/info|v2\/post\/recSquare\/subTabs|v6\/planet\/config)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Soul_remove_ads.js?v=20261229, requires-body=true, max-size=4194304, timeout=10
+
+[MITM]
+hostname = %APPEND% api-*.soulapp.cn, chat-live.soulapp.cn, gateway-mobile-gray.soulapp.cn, post.soulapp.cn, ssp.soulapp.cn
