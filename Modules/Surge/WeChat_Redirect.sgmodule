@@ -1,0 +1,11 @@
+#!name=微信外部链接解锁
+#!desc=自动跳过微信普通外链的确认页，保留风险提示。支付宝链接通过通知打开。需要启用脚本和 MITM。
+#!version=2026.12.26
+#!arguments=forceRedirect:true
+#!arguments-desc=forceRedirect 控制微信普通外链，默认 true 跳过确认页，填 false 保留原页面并通过通知打开。支付宝链接仍需点按通知。请只打开可信链接。
+
+[Script]
+微信_外部链接解锁 = type=http-response, pattern=(?i)^https:\/\/(?:weixin110\.qq|security\.wechat)\.com\/cgi-bin\/mmspamsupport-bin\/newredirectconfirmcgi\?, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/wechat_redirect.js, requires-body=true, max-size=-1, engine=webview, timeout=10, argument="forceRedirect={{{forceRedirect}}}"
+
+[MITM]
+hostname = %APPEND% weixin110.qq.com, security.wechat.com

@@ -1,0 +1,54 @@
+#!name=微博去广告
+#!desc=过滤开屏、信息流、评论、搜索和视频广告，精简首页标签、个人页、超话与消息。隐藏热评、投票和部分推荐，关闭视频自动连播。需启用重写、脚本及 MITM。
+#!version=2026.12.26
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+DOMAIN-SUFFIX,uve.weibo.com,DIRECT
+DOMAIN,huodong.weibo.cn,REJECT
+DOMAIN-SUFFIX,biz.weibo.com,REJECT
+
+[Map Local]
+(?i)^https:\/\/api\.weibo\.cn\/2\/(?:ug\/checkin\/list|push\/daily|push\/info)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/!\/live\/media_homelist(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/comments\/bullet_screens(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/photo\/info(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_positive|push_info)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/vote\/get_vote_detail(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/!\/chaohua\/discovery\/home_bottom\/switch(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_discover|finder_nav_polling)(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/hot\/hours_spotlight(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/video\/redpacket(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.weibo\.cn\/2\/video\/tiny_video_info_show(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead)(?:\/|\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+微博_首页推广 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_首页标签 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_信息流 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_评论区 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/comments\/build_comments(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_个人微博与热搜 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_关注弹窗 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_个人主页 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_超话搜索 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_评论回复 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_时间线 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_正文与菜单 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_视频流 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_超话标签 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_消息列表 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_消息提醒 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_热门搜索 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_timeline|finder)(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_发现页 = type=http-response, pattern=(?i)^https:\/\/api\.weibo\.cn\/2\/searchall(?:\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_开屏预加载 = type=http-response, pattern=(?i)^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_开屏投放 = type=http-response, pattern=(?i)^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+微博_开屏缓存 = type=http-response, pattern=(?i)^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Weibo_remove_ads.js?v=20261226.5, requires-body=true, max-size=-1, timeout=20
+
+[MITM]
+hostname = %APPEND% api.weibo.cn, bootrealtime.uve.weibo.com, bootpreload.uve.weibo.com, sdkapp.uve.weibo.com, wbapp.uve.weibo.com, card.weibo.com, weibo.com

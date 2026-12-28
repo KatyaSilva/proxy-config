@@ -1,0 +1,26 @@
+#!name=哔哩哔哩去广告
+#!desc=过滤开屏、首页推荐、热门、动态、搜索结果、播放页、评论区和直播广告。需 Surge iOS 6.0+ / Mac 6.12+，开启重写、脚本和 MITM，并安装及信任证书。
+#!author=KatyaSilva, kokoryh
+#!homepage=https://github.com/KatyaSilva/proxy-config
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
+#!version=2026.12.26.1
+
+[Map Local]
+(?i)^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/list\? data-type=text data="{"code":0,"message":"OK","ttl":1,"data":{"max_time":0,"min_interval":31536000,"pull_interval":31536000,"keep_ids":[],"show":[],"list":[{}],"splash_request_id":""}}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive\? data-type=text data="{"code":0,"data":{"closeType":"close_win","container":[],"showTime":""},"message":"success"}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/ap[ip]\.bilibili\.com\/x\/vip\/ads\/materials\? data-type=text data="{"code":-404,"message":"-404","ttl":1,"data":null}" status-code=200 header="Content-Type:application/json"
+(?i)^https:\/\/line3-h5-mobile-api\.biligame\.com\/game\/live\/large_card_material\? data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(?:show|event\/list2)\? 'if type == "object" and (.code == null or .code == 0) and (.data | type) == "object" then .data |= with_entries(if (.key == "show" or .key == "event_list") and (.value | type) == "array" then .value = [] else . end) else . end'
+http-response-jq (?i)^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index(?:\/story)?\? 'if type == "object" and (.code == null or .code == 0) and (.data.items? // null | type) == "array" then .data.items |= map(select(if type == "object" then (.ad_info or (.card_goto | tostring | split("_") | index("ad") != null)) | not else true end)) else . end'
+http-response-jq (?i)^https:\/\/api\.bilibili\.com\/(?:pgc\/page\/channel|ogv\/page\/v2\/(?:bangumi|cinema))\? 'if type == "object" and (.code == null or .code == 0) and (.data.modules? // null | type) == "array" then .data.modules |= map(if (.type? // "") == "BANNER" and (.module_data.items? // null | type) == "array" then .module_data.items |= map(select((.url? // "" | tostring | startswith("https://www.bilibili.com/blackboard/era/")) | not)) else . end) else . end'
+http-response-jq (?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/app-interface\/v2\/index\/feed\? 'if type == "object" and (.code == null or .code == 0) and (.data.card_list? // null | type) == "array" then .data.card_list |= map(select((.card_type? // "") | IN("banner_v2", "activity_card_v1") | not)) else . end'
+http-response-jq (?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/app-room\/v1\/index\/getInfoByRoom\? 'if type == "object" and (.code == null or .code == 0) and (.data | type) == "object" then del(.data.activity_banner_info, .data.big_card_info) else . end'
+
+[Script]
+Bilibili_response = type=http-response, pattern=(?i)^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.(?:show\.v1\.Popular\/Index|dynamic\.v2\.Dynamic\/DynAll|view(?:unite)?\.v1\.View\/(?:View|RelatesFeed)|viewunite\.v1\.View\/AIRelateAsync)|polymer\.app\.search\.v1\.Search\/SearchAll|main\.community\.reply\.v1\.Reply\/MainList)$, script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Bilibili.js, requires-body=true, binary-body-mode=true, max-size=4194304, engine=webview, timeout=10
+
+[MITM]
+h2 = true
+hostname = %APPEND% grpc.biliapi.net, app.bilibili.com, api.bilibili.com, api.live.bilibili.com, line3-h5-mobile-api.biligame.com
