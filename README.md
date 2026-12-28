@@ -1,4 +1,50 @@
-# Surge 模块
+# Surge 模块与 Loon 规则
+
+## Loon 规则订阅（每日自动同步）
+
+基于 [SukkaW/Surge](https://github.com/SukkaW/Surge) 每日自动同步转换为 Loon `.lsr` 格式（每天北京时间 04:30 通过 GitHub Actions 自动检测上游增删并更新；`DOMAIN-SET` 已转换为 `DOMAIN` / `DOMAIN-SUFFIX`，并已过滤 iOS 不支持的 `PROCESS-NAME` 规则）。
+
+| 顺序 | 用途 | 订阅链接 | 建议策略 |
+| --- | --- | --- | --- |
+| 1 | 必须直连与内网域名 | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | `DIRECT` |
+| 2 | AI 服务 | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | 人工智能 |
+| 3 | Apple Intelligence | [apple_intelligence.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_intelligence.lsr) | 人工智能 |
+| 4 | 流媒体（须在 Apple 之前） | [stream.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr) | 流媒体 |
+| 5 | Telegram | [telegram.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/telegram.lsr) | 我的节点 |
+| 6 | Apple 国内 CDN | [apple_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cdn.lsr) | `DIRECT` |
+| 7 | Apple 中国区服务 | [apple_cn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cn.lsr) | `DIRECT` |
+| 8 | Apple 服务 | [apple_services.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_services.lsr) | 我的节点 |
+| 9 | Microsoft 国内 CDN | [microsoft_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft_cdn.lsr) | `DIRECT` |
+| 10 | Microsoft 服务 | [microsoft.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft.lsr) | 我的节点 |
+| 11 | 中国大陆常见服务 | [domestic.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/domestic.lsr) | `DIRECT` |
+| 12 | 海外静态 CDN | [cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/cdn.lsr) | 我的节点 |
+| 13 | 海外常见服务 | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
+
+<details>
+<summary>Loon [Remote Rule] 配置参考</summary>
+
+按以下顺序添加到 Loon 的 `[Remote Rule]`（位于局域网 IP / `GEOIP,CN` 之前；其中 `DOMAIN-WILDCARD` 需 Loon 3.5.3 / build 1008+）：
+
+```ini
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr, policy=DIRECT, tag=Direct, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr, policy=人工智能, tag=AI, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_intelligence.lsr, policy=人工智能, tag=Apple Intelligence, enabled=true
+# 流媒体必须在 Apple 之前，避免 Apple TV+ 的 *.itunes.apple.com 被 apple_cdn 截胡走直连
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr, policy=流媒体, tag=Stream, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/telegram.lsr, policy=我的节点, tag=Telegram, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cdn.lsr, policy=DIRECT, tag=Apple CDN, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cn.lsr, policy=DIRECT, tag=Apple CN, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_services.lsr, policy=我的节点, tag=Apple Services, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft_cdn.lsr, policy=DIRECT, tag=Microsoft CDN, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft.lsr, policy=我的节点, tag=Microsoft, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/domestic.lsr, policy=DIRECT, tag=Domestic, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/cdn.lsr, policy=我的节点, tag=CDN, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr, policy=我的节点, tag=Global, enabled=true
+```
+
+</details>
+
+## Surge 模块
 
 复制模块名称的链接，在 Surge 中通过 URL 安装。旧版合集用户请先更新合集，再按需单独订阅小红书、微博、淘宝和优酷。
 

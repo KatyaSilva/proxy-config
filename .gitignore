@@ -1,7 +1,10 @@
 /*
 !/.gitignore
+!/.github/
 !/README.md
 !/Modules/
+!/Rules/
+!/Tools/
 .DS_Store
 .cache/
 node_modules/
