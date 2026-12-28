@@ -12,11 +12,13 @@ const pdd = loadModule('PinDuoDuo_remove_ads');
 const railway = loadModule('12306_remove_ads');
 const umetrip = loadModule('Umetrip_remove_ads');
 const dewu = loadModule('Dewu_remove_ads');
+const damai = loadModule('Damai_remove_ads');
+const sams = loadModule('SamsClub_remove_ads');
 
 test('All referenced local scripts compile without legacy dependencies', () => {
   const all = APP_MODULES.map(loadModule).flatMap(m => m.scripts).filter(s => s.file);
   const files = new Set(all.map(rule => rule.file));
-  for (const app of ['虎扑', '小红书', '微博', '拼多多', '京东', 'Soul', '12306', '航旅纵横', '得物']) {
+  for (const app of ['虎扑', '小红书', '微博', '拼多多', '京东', 'Soul', '12306', '航旅纵横', '得物', '大麦', '山姆']) {
     assert.ok(all.some(rule => rule.name.startsWith(app + '_')), app);
   }
   for (const file of files) {
@@ -238,5 +240,87 @@ test('Dewu script prunes my-page, discovery, tabs, search words and order noise'
       },
     }).body),
     { data: { orderList: [{ commonNoteList: [{ type: 2, title: '正常订单' }] }] } }
+  );
+});
+
+test('Damai script filters ads, update prompts, home nodes and respects Surge arguments', () => {
+  const base = 'https://acs.m.taobao.com/gw/';
+  assert.deepEqual(
+    JSON.parse(damai.run(base + 'mtop.damai.wireless.home.welcome/1.0/', { data: { adList: [1], keep: true } }).body),
+    { data: { keep: true } }
+  );
+  assert.deepEqual(
+    JSON.parse(damai.run(base + 'mtop.alibaba.emas.publish.update.get/1.0/', {
+      data: { hasUpdate: true, updateInfo: [{ applicationId: '60529' }] },
+    }).body),
+    { data: { hasUpdate: false } }
+  );
+  assert.deepEqual(
+    damai.run(base + 'mtop.alibaba.emas.publish.update.get/1.0/', {
+      data: { hasUpdate: true, updateInfo: [{ applicationId: '99999' }] },
+    }),
+    {}
+  );
+  const aristotle = {
+    data: {
+      data: { top: { aiUrl: 'x', keywords: ['热搜'], title: '大麦' } },
+      nodes: [
+        { data: { componentId: 'dm_home_supper_banner' } },
+        { data: { componentId: 'pioneer_home_hotitem_v2' } },
+        { data: { componentId: 'pioneer_home_hotshow_v2' } },
+        { data: { componentId: 'normal_list' } },
+      ],
+    },
+  };
+  assert.deepEqual(
+    JSON.parse(damai.run(base + 'mtop.damai.mec.aristotle.get/1.0/', aristotle, {
+      argument: 'hide_home_hotitem=false&hide_home_hotshow=true&hide_home_movie_coming=true',
+    }).body),
+    {
+      data: {
+        data: { top: { title: '大麦' } },
+        nodes: [{ data: { componentId: 'pioneer_home_hotitem_v2' } }, { data: { componentId: 'normal_list' } }],
+      },
+    }
+  );
+  assert.deepEqual(
+    JSON.parse(damai.run(base + 'mtop.film.movie/1.0/', { data: { adList: [1], advList: [2], preloadAdvList: [3], keep: 1 } }).body),
+    { data: { adList: [], advList: [], preloadAdvList: [], keep: 1 } }
+  );
+});
+
+test('SamsClub script blocks cartRecommend, popups, search hotwords and prunes home/discover modules', () => {
+  const base = 'https://api-sams.walmartmobile.cn/api/v1/sams/';
+  assert.equal(sams.matching(base + 'goods-sr-portal/cartRecommend?x').length, 1);
+  assert.deepEqual(
+    JSON.parse(sams.run(base + 'searchTextConf/queryList', { success: true, data: [{ word: '热搜' }] }).body),
+    { success: true, data: [] }
+  );
+  assert.deepEqual(
+    JSON.parse(sams.run(base + 'sams-user/window/get', { success: true, data: { popup: 1 } }).body),
+    { success: true, data: null }
+  );
+  assert.deepEqual(
+    JSON.parse(sams.run(base + 'batchGetDiscoverModuleData', {
+      success: true,
+      data: { pageModuleVOList: [{ moduleSign: 'imageAdsModule' }, { moduleSign: 'memberPosts' }] },
+    }).body),
+    { success: true, data: { pageModuleVOList: [{ moduleSign: 'memberPosts' }] } }
+  );
+  assert.deepEqual(
+    JSON.parse(sams.run(base + 'getPageModuleData', {
+      success: true,
+      data: {
+        pageModuleVOList: [
+          { moduleSign: 'imageAdsModule' },
+          { moduleSign: 'rankTopModule' },
+          { moduleSign: 'goods', renderContent: { categories: [{ categoryContent: { originalItemList: [1] } }] } },
+        ],
+      },
+    }).body),
+    {
+      success: true,
+      data: { pageModuleVOList: [{ moduleSign: 'goods', renderContent: { categories: [{ categoryContent: { originalItemList: [] } }] } }] },
+    }
   );
 });

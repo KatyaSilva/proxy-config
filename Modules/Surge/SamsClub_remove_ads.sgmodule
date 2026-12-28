@@ -1,0 +1,23 @@
+#!name=山姆去广告
+#!desc=移除山姆会员商店弹窗广告，精简首页、发现页、购物车页、我的页与搜索页推荐。需启用重写、Map Local、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+
+[Rule]
+AND,((DOMAIN,api-sams.walmartmobile.cn),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,api-sams.walmartmobile.cn),(PROTOCOL,QUIC)),REJECT
+
+[Header Rewrite]
+http-request ^https?:\/\/api-sams\.walmartmobile\.cn\/ header-replace Accept-Encoding gzip
+http-request ^https?:\/\/api-sams\.walmartmobile\.cn\/ header-del available-dictionary
+http-request ^https?:\/\/api-sams\.walmartmobile\.cn\/ header-del x-zstd
+
+[Map Local]
+(?i)^https?:\/\/api-sams\.walmartmobile\.cn\/api\/v\d+\/sams\/goods-sr-portal\/cartRecommend(?:\?|$) data-type=text data="{}" status-code=200 header="Content-Type:application/json"
+
+[Script]
+山姆_去广告与精简 = type=http-response, pattern=(?i)^https?:\/\/api-sams\.walmartmobile\.cn\/api\/v\d+\/sams\/(?:[^\/?]+\/)*(?:searchTextConf\/queryList|hotwordsStore\/queryList|searchRankGroup\/getOneGroup|getUserGoodsConfiguration|batchGetDiscoverModuleData|sams-user\/window\/get|AdgroupData\/queryNonmemberAd|member_guide\/pop_up|membership\/one_card_popup|get_save_money_pop|getPageModuleData|homePageRecommendByLocation)(?:\/|\?|$), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/SamsClub_remove_ads.js?v=20261229, requires-body=true, max-size=4194304, timeout=10
+
+[MITM]
+hostname = %APPEND% api-sams.walmartmobile.cn

@@ -8,7 +8,7 @@
 | 京东、小红书、Soul、微博、微信公众号、12306 | RuCu6、可莉 |
 | 拼多多、高德地图、闲鱼、爱奇艺、滴滴、百度网盘、夸克、Keep、网易邮箱大师、QQ 音乐 | 可莉 |
 | Reddit | xream、可莉 |
-| 得物、航旅纵横 | 杏九（xingjiu29） |
+| 得物、航旅纵横、大麦、山姆会员商店 | 杏九（xingjiu29） |
 | 同花顺 | androidcn/userscripts |
 | 永辉线上超市 | fmz200 |
 | 微信外链 | zZPiglet/Task |

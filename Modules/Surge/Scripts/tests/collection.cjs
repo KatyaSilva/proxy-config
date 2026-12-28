@@ -30,6 +30,8 @@ const APP_MODULES = [
   'QQMusic_remove_ads',
   'TongHuaShun_remove_ads',
   'YongHui_remove_ads',
+  'Damai_remove_ads',
+  'SamsClub_remove_ads',
 ];
 
 const AD_BLOCK_MODULES = [
@@ -67,7 +69,7 @@ function loadModule(name) {
   });
   const matching = url => [...scripts, ...maps, ...rewrites].filter(r => r.pattern.test(url));
 
-  function run(url, input, { headers = {}, status = 200, store = new Map(), rule } = {}) {
+  function run(url, input, { headers = {}, status = 200, store = new Map(), argument, rule } = {}) {
     if (!rule) {
       const matches = matching(url);
       assert.equal(matches.length, 1, url);
@@ -81,6 +83,7 @@ function loadModule(name) {
       Uint8Array,
       $request: { url, method: 'GET', headers },
       $script: { name: rule.name },
+      $argument: argument,
       $persistentStore: { read: key => store.get(key), write: (value, key) => store.set(key, value) },
       $done: result => {
         if (result && result.body instanceof Uint8Array) {

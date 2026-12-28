@@ -1,0 +1,24 @@
+#!name=大麦去广告
+#!desc=移除大麦开屏广告、弹窗广告、更新提示，精简首页、影院场馆页、我的页与搜索页，支持自定义首页模块。需启用重写、脚本及 MITM。
+#!category=去广告
+#!version=2026.12.29
+#!homepage=https://github.com/KatyaSilva/proxy-config
+#!arguments=hide_home_hotitem:true,hide_home_hotshow:true,hide_home_movie_coming:true
+#!arguments-desc=hide_home_hotitem：首页隐藏「必看演出」，true / false。\nhide_home_hotshow：首页隐藏「热映电影」，true / false。\nhide_home_movie_coming：首页隐藏「待映电影」，true / false。
+
+[Rule]
+AND,((DOMAIN,acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT
+
+[Header Rewrite]
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/ header-replace Accept-Encoding gzip
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/ header-del available-dictionary
+http-request ^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/ header-del x-zstd
+
+[Script]
+大麦_去广告与精简 = type=http-response, pattern=(?i)^https?:\/\/(?:acs|guide-acs)\.m\.taobao\.com\/gw\/(?:mtop\.damai\.|mtop\.alibaba\.emas\.publish\.update\.get\/|mtop\.film\.), script-path=https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Scripts/Apps/Damai_remove_ads.js?v=20261229, requires-body=true, max-size=4194304, timeout=10, argument="hide_home_hotitem={{{hide_home_hotitem}}}&hide_home_hotshow={{{hide_home_hotshow}}}&hide_home_movie_coming={{{hide_home_movie_coming}}}"
+
+[MITM]
+hostname = %APPEND% acs.m.taobao.com, guide-acs.m.taobao.com

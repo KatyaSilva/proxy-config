@@ -46,7 +46,7 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 
 ## Surge 模块
 
-复制模块名称的链接，在 Surge 中通过 URL 安装。所有去广告模块均已拆分为独立模块并统一归类至 `#!category=去广告`，按需订阅即可（原 `各软件去广告合集` 已下线，大麦、飞猪、山姆已移除）。
+复制模块名称的链接，在 Surge 中通过 URL 安装。所有去广告模块均已拆分为独立模块并统一归类至 `#!category=去广告`，按需订阅即可（原 `各软件去广告合集` 已下线）。
 
 淘宝和优酷由杏九维护。两份原版在搜索推荐接口上有重叠，同时启用时请留意搜索推荐的过滤效果。
 
@@ -89,5 +89,7 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global
 | [QQ 音乐去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/QQMusic_remove_ads.sgmodule) | 拦截 QQ 音乐及腾讯音乐广告与统计域名。 |
 | [同花顺去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/TongHuaShun_remove_ads.sgmodule) | 拦截同花顺广告与统计域名，过滤发现页推荐流广告并保留分页信息。 |
 | [永辉线上超市去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/YongHui_remove_ads.sgmodule) | 拦截开屏大图、首页及活动弹窗与上报，保留促销日历等正常活动数据。 |
+| [大麦去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/Damai_remove_ads.sgmodule) | 移除开屏、弹窗与更新提示，精简首页/场馆/我的/搜索页，支持参数自定义首页模块（转换自杏九）。 |
+| [山姆去广告](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Modules/Surge/SamsClub_remove_ads.sgmodule) | 移除弹窗与购物车推荐，精简首页、发现页、我的页与搜索页（转换自杏九）。 |
 | [淘宝去广告](https://raw.githubusercontent.com/xingjiu29/Taobao/main/Taobao.sgmodule) | 杏九维护。清理广告和底栏视频角标，可自定义首页频道。 |
 | [优酷去广告](https://raw.githubusercontent.com/xingjiu29/Youku/main/Youku.sgmodule) | 杏九维护。过滤贴片、暂停和信息流广告，可调整频道和界面。 |
