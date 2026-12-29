@@ -257,3 +257,67 @@ test('syncRules writes Surge, Loon, and Clash files, fetches each upstream once,
     await fs.rm(tmpRoot, { recursive: true, force: true });
   }
 });
+
+test('syncRules updates fallbackLocalPath on success and falls back to snapshot when remote URL returns 403', async () => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'rules-fallback-test-'));
+  try {
+    const surgeDir = path.join(tmpRoot, 'Rules', 'Surge');
+    const loonDir = path.join(tmpRoot, 'Rules', 'Loon');
+    const clashDir = path.join(tmpRoot, 'Rules', 'Clash');
+
+    const targets = [
+      {
+        name: 'ai',
+        title: 'AI',
+        sources: [
+          {
+            kind: 'ruleset',
+            url: 'https://blocked.test/AI.lsr',
+            fallbackLocalPath: 'Rules/Sources/kelee_AI.lsr',
+          },
+        ],
+      },
+    ];
+
+    const okFetch = async () => ({
+      ok: true,
+      status: 200,
+      text: async () => 'DOMAIN,api.openai.com\n',
+    });
+
+    await syncRules({
+      surgeOutputDir: surgeDir,
+      loonOutputDir: loonDir,
+      clashOutputDir: clashDir,
+      repoRoot: tmpRoot,
+      targets,
+      fetchImpl: okFetch,
+    });
+
+    const snapshot = await fs.readFile(
+      path.join(tmpRoot, 'Rules', 'Sources', 'kelee_AI.lsr'),
+      'utf8',
+    );
+    assert.equal(snapshot, 'DOMAIN,api.openai.com\n');
+
+    const forbiddenFetch = async () => ({
+      ok: false,
+      status: 403,
+      text: async () => 'Forbidden',
+    });
+
+    const fallbackRun = await syncRules({
+      surgeOutputDir: surgeDir,
+      loonOutputDir: loonDir,
+      clashOutputDir: clashDir,
+      repoRoot: tmpRoot,
+      targets,
+      fetchImpl: forbiddenFetch,
+    });
+
+    assert.equal(fallbackRun.summary.surge[0].ruleCount, 1);
+    assert.equal(fallbackRun.summary.surge[0].changed, false);
+  } finally {
+    await fs.rm(tmpRoot, { recursive: true, force: true });
+  }
+});

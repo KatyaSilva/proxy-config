@@ -25,7 +25,11 @@ export const RULE_TARGETS = [
     name: 'ai',
     title: 'AI Services, Apple Intelligence & AI IPs',
     sources: [
-      { kind: 'ruleset', url: 'https://hub.kelee.one/rules/loon/AI.lsr' },
+      {
+        kind: 'ruleset',
+        url: 'https://hub.kelee.one/rules/loon/AI.lsr',
+        fallbackLocalPath: 'Rules/Sources/kelee_AI.lsr',
+      },
       { kind: 'ruleset', path: 'List/non_ip/apple_intelligence.conf' },
       { kind: 'ruleset', path: 'List/ip/ai.conf' },
     ],
@@ -419,7 +423,28 @@ export async function syncRules({
     if (source.localPath) {
       text = await fs.readFile(path.resolve(repoRoot, source.localPath), 'utf8');
     } else if (source.url) {
-      ({ text } = await fetchDirectUrl(source.url, fetchImpl));
+      try {
+        ({ text } = await fetchDirectUrl(source.url, fetchImpl));
+        if (source.fallbackLocalPath) {
+          const snapshotPath = path.resolve(repoRoot, source.fallbackLocalPath);
+          await fs.mkdir(path.dirname(snapshotPath), { recursive: true });
+          let prev = null;
+          try {
+            prev = await fs.readFile(snapshotPath, 'utf8');
+          } catch (err) {
+            if (err.code !== 'ENOENT') throw err;
+          }
+          if (prev !== text) {
+            await fs.writeFile(snapshotPath, text, 'utf8');
+          }
+        }
+      } catch (err) {
+        if (!source.fallbackLocalPath) throw err;
+        console.warn(
+          `[WARN] Remote source ${source.url} unavailable (${err.message}); falling back to ${source.fallbackLocalPath}`,
+        );
+        text = await fs.readFile(path.resolve(repoRoot, source.fallbackLocalPath), 'utf8');
+      }
     } else {
       ({ text } = await fetchUpstreamText(source.path, fetchImpl, bases));
     }
