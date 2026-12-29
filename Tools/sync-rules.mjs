@@ -8,6 +8,7 @@ const __dirname = path.dirname(__filename);
 export const REPO_ROOT = path.resolve(__dirname, '..');
 export const DEFAULT_SURGE_OUTPUT_DIR = path.join(REPO_ROOT, 'Rules', 'Surge');
 export const DEFAULT_LOON_OUTPUT_DIR = path.join(REPO_ROOT, 'Rules', 'Loon');
+export const DEFAULT_CLASH_OUTPUT_DIR = path.join(REPO_ROOT, 'Rules', 'Clash');
 
 export const UPSTREAM_BASES = [
   'https://ruleset.skk.moe',
@@ -137,7 +138,44 @@ const PLATFORM_CONFIG = {
       'AND',
     ]),
   },
+  clash: {
+    label: 'Clash / Mihomo',
+    extension: '.yaml',
+    outputFormat: 'yaml',
+    preservedFiles: new Set(),
+    // Mihomo classical yaml 规则集支持的类型（过滤 Mihomo 不支持的 USER-AGENT / URL-REGEX）
+    supportedTypes: new Set([
+      'DOMAIN',
+      'DOMAIN-SUFFIX',
+      'DOMAIN-KEYWORD',
+      'DOMAIN-WILDCARD',
+      'IP-CIDR',
+      'IP-CIDR6',
+      'IP-ASN',
+      'GEOIP',
+      'PROCESS-NAME',
+      'AND',
+      'OR',
+      'NOT',
+    ]),
+  },
 };
+
+const PLATFORMS = ['surge', 'loon', 'clash'];
+
+/**
+ * 规范化逻辑规则（AND/OR/NOT）内部逗号后的多余空格，确保 Surge / Loon / Mihomo 均可解析
+ */
+export function normalizeLogicalRule(ruleType, rest) {
+  return `${ruleType},${rest.replace(/,\s+/g, ',')}`;
+}
+
+/**
+ * 将单条规则安全编码为 YAML 单引号字符串（兼容 IPv6 冒号、通配符 * 与括号）
+ */
+export function formatYamlSingleQuoted(value) {
+  return `'${value.replace(/'/g, "''")}'`;
+}
 
 /**
  * 强制为 IP-CIDR / IP-CIDR6 / IP-ASN 补齐 no-resolve，避免对域名请求触发本地 DNS 解析
@@ -214,6 +252,11 @@ export function convertSourceRules(rawText, kind, platform = 'loon') {
       continue;
     }
 
+    if (ruleType === 'AND' || ruleType === 'OR' || ruleType === 'NOT') {
+      rules.push(normalizeLogicalRule(ruleType, rest));
+      continue;
+    }
+
     rules.push(`${ruleType},${rest}`);
   }
 
@@ -273,8 +316,13 @@ export function buildRuleFile(target, sourcePayloads, platform = 'loon') {
     `# Rules: ${mergedRules.length}`,
   ];
 
+  const body =
+    config.outputFormat === 'yaml'
+      ? `payload:\n${mergedRules.map((r) => `  - ${formatYamlSingleQuoted(r)}`).join('\n')}\n`
+      : `${mergedRules.join('\n')}\n`;
+
   return {
-    content: `${headerLines.join('\n')}\n\n${mergedRules.join('\n')}\n`,
+    content: `${headerLines.join('\n')}\n\n${body}`,
     ruleCount: mergedRules.length,
     skippedCount,
     excludedCount,
@@ -331,11 +379,12 @@ export async function fetchDirectUrl(url, fetchImpl = fetch) {
 }
 
 /**
- * 同步生成 Surge 与 Loon 双端合并规则文件，并清理陈旧生成文件（保留受保护的本地源文件）
+ * 同步生成 Surge、Loon 与 Clash/Mihomo 三端合并规则文件，并清理陈旧生成文件（保留受保护的本地源文件）
  */
 export async function syncRules({
   surgeOutputDir = DEFAULT_SURGE_OUTPUT_DIR,
   loonOutputDir = DEFAULT_LOON_OUTPUT_DIR,
+  clashOutputDir = DEFAULT_CLASH_OUTPUT_DIR,
   repoRoot = REPO_ROOT,
   targets = RULE_TARGETS,
   fetchImpl = fetch,
@@ -344,13 +393,14 @@ export async function syncRules({
   const outputDirs = {
     surge: surgeOutputDir,
     loon: loonOutputDir,
+    clash: clashOutputDir,
   };
 
   for (const dir of Object.values(outputDirs)) {
     await fs.mkdir(dir, { recursive: true });
   }
 
-  // 缓存拉取结果，避免同一上游文件在 Surge/Loon 双端重复请求
+  // 缓存拉取结果，避免同一上游文件在三端重复请求
   const sourceCache = new Map();
   async function loadSource(source) {
     if (source.inlineText !== undefined) {
@@ -377,9 +427,9 @@ export async function syncRules({
     return text;
   }
 
-  const summary = { surge: [], loon: [] };
-  const removed = { surge: [], loon: [] };
-  const expectedFiles = { surge: new Set(), loon: new Set() };
+  const summary = { surge: [], loon: [], clash: [] };
+  const removed = { surge: [], loon: [], clash: [] };
+  const expectedFiles = { surge: new Set(), loon: new Set(), clash: new Set() };
 
   for (const target of targets) {
     const payloads = [];
@@ -388,7 +438,7 @@ export async function syncRules({
       payloads.push({ source, text });
     }
 
-    for (const platform of ['surge', 'loon']) {
+    for (const platform of PLATFORMS) {
       const config = PLATFORM_CONFIG[platform];
       const { content, ruleCount, skippedCount, excludedCount } = buildRuleFile(
         target,
@@ -415,7 +465,7 @@ export async function syncRules({
     }
   }
 
-  for (const platform of ['surge', 'loon']) {
+  for (const platform of PLATFORMS) {
     const config = PLATFORM_CONFIG[platform];
     const entries = await fs.readdir(outputDirs[platform], { withFileTypes: true });
     for (const entry of entries) {
@@ -437,7 +487,7 @@ export async function syncRules({
 async function main() {
   const { summary, removed } = await syncRules();
 
-  for (const platform of ['surge', 'loon']) {
+  for (const platform of PLATFORMS) {
     let totalRules = 0;
     let changedFiles = 0;
     console.log(`=== ${PLATFORM_CONFIG[platform].label} ===`);

@@ -23,10 +23,10 @@ test('normalizes IP-CIDR, IP-CIDR6, and IP-ASN rules to always include no-resolv
   assert.equal(normalizeIpRule('IP-ASN', '44907,NO-RESOLVE'), 'IP-ASN,44907,NO-RESOLVE');
 });
 
-test('converts Surge DOMAIN-SET entries to DOMAIN / DOMAIN-SUFFIX for both platforms', () => {
+test('converts Surge DOMAIN-SET entries to DOMAIN / DOMAIN-SUFFIX for all three platforms', () => {
   const input = ['# comment', '', '.apple.com', 'cdn.example.com', '.sub.example.org'].join('\n');
 
-  for (const platform of ['surge', 'loon']) {
+  for (const platform of ['surge', 'loon', 'clash']) {
     const { rules, skipped } = convertSourceRules(input, 'domainset', platform);
     assert.deepEqual(rules, [
       'DOMAIN-SUFFIX,apple.com',
@@ -37,13 +37,15 @@ test('converts Surge DOMAIN-SET entries to DOMAIN / DOMAIN-SUFFIX for both platf
   }
 });
 
-test('keeps PROCESS-NAME in Surge while filtering it in Loon, preserves AND in both, and appends no-resolve to IP rules', () => {
+test('filters platform-unsupported rule types, normalizes AND spacing, and appends no-resolve to IP rules', () => {
   const input = [
     '# header',
     'DOMAIN, api.openai.com',
     'IP-CIDR, 185.199.108.0/22',
     'IP-ASN, 44907',
     'PROCESS-NAME,com.netflix.mediaclient',
+    'USER-AGENT,Netflix*',
+    'URL-REGEX,^http://example\\.com/',
     'AND, ((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
   ].join('\n');
 
@@ -53,7 +55,9 @@ test('keeps PROCESS-NAME in Surge while filtering it in Loon, preserves AND in b
     'IP-CIDR,185.199.108.0/22,no-resolve',
     'IP-ASN,44907,no-resolve',
     'PROCESS-NAME,com.netflix.mediaclient',
-    'AND,((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
+    'USER-AGENT,Netflix*',
+    'URL-REGEX,^http://example\\.com/',
+    'AND,((DOMAIN-KEYWORD,openaicom-api-),(DOMAIN-SUFFIX,azurefd.net))',
   ]);
   assert.equal(surge.skipped.length, 0);
 
@@ -62,9 +66,21 @@ test('keeps PROCESS-NAME in Surge while filtering it in Loon, preserves AND in b
     'DOMAIN,api.openai.com',
     'IP-CIDR,185.199.108.0/22,no-resolve',
     'IP-ASN,44907,no-resolve',
-    'AND,((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
+    'USER-AGENT,Netflix*',
+    'URL-REGEX,^http://example\\.com/',
+    'AND,((DOMAIN-KEYWORD,openaicom-api-),(DOMAIN-SUFFIX,azurefd.net))',
   ]);
   assert.equal(loon.skipped.length, 1);
+
+  const clash = convertSourceRules(input, 'ruleset', 'clash');
+  assert.deepEqual(clash.rules, [
+    'DOMAIN,api.openai.com',
+    'IP-CIDR,185.199.108.0/22,no-resolve',
+    'IP-ASN,44907,no-resolve',
+    'PROCESS-NAME,com.netflix.mediaclient',
+    'AND,((DOMAIN-KEYWORD,openaicom-api-),(DOMAIN-SUFFIX,azurefd.net))',
+  ]);
+  assert.equal(clash.skipped.length, 2);
 });
 
 test('merges sources, applies excludeRules, deduplicates case-insensitively, and emits deterministic output', () => {
@@ -100,6 +116,25 @@ test('merges sources, applies excludeRules, deduplicates case-insensitively, and
     result.content,
     /# Rules: 2\n\nDOMAIN,Netflix\.com\nIP-CIDR,162\.159\.200\.1\/32,no-resolve\n$/,
   );
+
+  const clashResult = buildRuleFile(
+    target,
+    [
+      {
+        source: target.sources[0],
+        text: 'DOMAIN-WILDCARD,*.example.com\n',
+      },
+      {
+        source: target.sources[1],
+        text: 'IP-CIDR6,2607:6bc0::/48\n',
+      },
+    ],
+    'clash',
+  );
+  assert.match(
+    clashResult.content,
+    /# Rules: 2\n\npayload:\n  - 'DOMAIN-WILDCARD,\*\.example\.com'\n  - 'IP-CIDR6,2607:6bc0::\/48,no-resolve'\n$/,
+  );
 });
 
 test('falls back to mirror when primary source fails or returns HTML error page', async () => {
@@ -122,17 +157,20 @@ test('falls back to mirror when primary source fails or returns HTML error page'
   assert.equal(text, 'DOMAIN,ok.example.com\n');
 });
 
-test('syncRules writes Surge and Loon files, fetches each upstream once, preserves us_brokers.list, and removes stale files', async () => {
+test('syncRules writes Surge, Loon, and Clash files, fetches each upstream once, preserves us_brokers.list, and removes stale files', async () => {
   const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'rules-sync-test-'));
   try {
     const surgeDir = path.join(tmpRoot, 'Rules', 'Surge');
     const loonDir = path.join(tmpRoot, 'Rules', 'Loon');
+    const clashDir = path.join(tmpRoot, 'Rules', 'Clash');
     await fs.mkdir(surgeDir, { recursive: true });
     await fs.mkdir(loonDir, { recursive: true });
+    await fs.mkdir(clashDir, { recursive: true });
 
     await fs.writeFile(path.join(surgeDir, 'us_brokers.list'), 'DOMAIN-SUFFIX,ibkr.com\n', 'utf8');
     await fs.writeFile(path.join(surgeDir, 'stale.list'), 'DOMAIN,old.example.com\n', 'utf8');
     await fs.writeFile(path.join(loonDir, 'stale.lsr'), 'DOMAIN,old.example.com\n', 'utf8');
+    await fs.writeFile(path.join(clashDir, 'stale.yaml'), "payload:\n  - 'DOMAIN,old.example.com'\n", 'utf8');
 
     const targets = [
       {
@@ -142,7 +180,7 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
           {
             kind: 'ruleset',
             label: 'inline:essentials',
-            inlineText: 'DOMAIN,captive.apple.com\nPROCESS-NAME,netbiosd\n',
+            inlineText: 'DOMAIN,captive.apple.com\nPROCESS-NAME,netbiosd\nUSER-AGENT,Test*\n',
           },
           { kind: 'ruleset', path: 'List/non_ip/global.conf' },
           { kind: 'ruleset', localPath: 'Rules/Surge/us_brokers.list' },
@@ -179,6 +217,7 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
     const firstRun = await syncRules({
       surgeOutputDir: surgeDir,
       loonOutputDir: loonDir,
+      clashOutputDir: clashDir,
       repoRoot: tmpRoot,
       targets,
       fetchImpl: fakeFetch,
@@ -188,17 +227,24 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
     assert.equal(fetchCount, 3);
     assert.deepEqual(firstRun.removed.surge, ['stale.list']);
     assert.deepEqual(firstRun.removed.loon, ['stale.lsr']);
-    assert.equal(firstRun.summary.surge[0].ruleCount, 7);
-    assert.equal(firstRun.summary.loon[0].ruleCount, 5);
+    assert.deepEqual(firstRun.removed.clash, ['stale.yaml']);
+    assert.equal(firstRun.summary.surge[0].ruleCount, 8);
+    assert.equal(firstRun.summary.loon[0].ruleCount, 6);
+    assert.equal(firstRun.summary.clash[0].ruleCount, 7);
 
     const surgeFiles = (await fs.readdir(surgeDir)).sort();
     const loonFiles = (await fs.readdir(loonDir)).sort();
+    const clashFiles = (await fs.readdir(clashDir)).sort();
     assert.deepEqual(surgeFiles, ['global.list', 'us_brokers.list']);
     assert.deepEqual(loonFiles, ['global.lsr']);
+    assert.deepEqual(clashFiles, ['global.yaml']);
+    const clashYaml = await fs.readFile(path.join(clashDir, 'global.yaml'), 'utf8');
+    assert.match(clashYaml, /\npayload:\n  - 'DOMAIN,captive\.apple\.com'\n/);
 
     const secondRun = await syncRules({
       surgeOutputDir: surgeDir,
       loonOutputDir: loonDir,
+      clashOutputDir: clashDir,
       repoRoot: tmpRoot,
       targets,
       fetchImpl: fakeFetch,
@@ -206,6 +252,7 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
     });
     assert.equal(secondRun.summary.surge[0].changed, false);
     assert.equal(secondRun.summary.loon[0].changed, false);
+    assert.equal(secondRun.summary.clash[0].changed, false);
   } finally {
     await fs.rm(tmpRoot, { recursive: true, force: true });
   }

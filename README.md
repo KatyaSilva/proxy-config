@@ -8,20 +8,20 @@
 | --- | --- | --- |
 | 美国券商（IBKR / 嘉信 / 富达 / 第一证券 / Webull / Robinhood / Moomoo / 老虎等） | [us_brokers.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/us_brokers.list) | 我的节点（或专用美区节点组） |
 
-## 合并规则订阅（Surge / Loon 双端，每日自动同步）
+## 合并规则订阅（Surge / Loon / Clash 三端，每日自动同步）
 
-基于 [SukkaW/Surge](https://github.com/SukkaW/Surge) 每日自动拉取并按最终策略合并（每天北京时间 04:30 通过 GitHub Actions 自动同步更新）：
-- **双端输出**：`Rules/Surge/*.list`（保留 Surge 完整语法）与 `Rules/Loon/*.lsr`（自动过滤 Loon 不支持的 `PROCESS-NAME` 等桌面端规则）。
+基于 [SukkaW/Surge](https://github.com/SukkaW/Surge) 与可莉 `AI.lsr` 每日自动拉取并按最终策略合并（每天北京时间 04:30 通过 GitHub Actions 自动同步更新）：
+- **三端输出**：`Rules/Surge/*.list`（保留 Surge 完整语法）、`Rules/Loon/*.lsr`（自动过滤 Loon 不支持的 `PROCESS-NAME`）与 `Rules/Clash/*.yaml`（Mihomo `behavior: classical` + `format: yaml`，自动过滤 Clash 不支持的 `USER-AGENT` / `URL-REGEX`）。
 - **IP 零 DNS 触发**：已合并配套 `List/ip/` 规则，所有 `IP-CIDR` / `IP-CIDR6` / `IP-ASN` 统一补齐 `no-resolve`，纯 IP 连接直接命中，域名请求不触发额外本地 DNS 解析。
 - **防误伤处理**：`ai` 中已剔除 `AI.lsr` 误收的 `developer.amd.com.cn` 并自动去重；`global` 中已剔除 `stream.conf` 与国内共用的 `cache.video.iqiyi.com`、`apm-misaka.biliapi.net`，避免爱奇艺与 B 站被误判海外。
 
-| 顺序 | 用途与合并来源 | Surge 订阅 | Loon 订阅 | 建议策略 |
-| --- | --- | --- | --- | --- |
-| 1 | AI 合集（可莉 `AI.lsr` + `apple_intelligence` + `ip/ai`） | [ai.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list) | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | 人工智能 |
-| 2 | Apple 直连（`apple_cdn` + `apple_cn` + 公共 Wi-Fi 认证/局域网缓存） | [apple_direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list) | [apple_direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_direct.lsr) | `DIRECT` |
-| 3 | Apple 代理（`apple_services` + `ip/apple_services`） | [apple_proxy.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list) | [apple_proxy.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr) | 我的节点 |
-| 4 | 国内直连合集（`direct` + `microsoft_cdn` + `domestic` + `ip/domestic`） | [direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list) | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | `DIRECT` |
-| 5 | 海外代理合集（`stream` + `telegram` + `us_brokers` + `microsoft` + `cdn` + `global` 及对应 `ip/`） | [global.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list) | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
+| 顺序 | 用途与合并来源 | Surge 订阅 | Loon 订阅 | Clash / Mihomo 订阅 | 建议策略 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | AI 合集（可莉 `AI.lsr` + `apple_intelligence` + `ip/ai`） | [ai.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list) | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | [ai.yaml](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/ai.yaml) | 人工智能 |
+| 2 | Apple 直连（`apple_cdn` + `apple_cn` + 公共 Wi-Fi 认证/局域网缓存） | [apple_direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list) | [apple_direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_direct.lsr) | [apple_direct.yaml](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/apple_direct.yaml) | `DIRECT` |
+| 3 | Apple 代理（`apple_services` + `ip/apple_services`） | [apple_proxy.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list) | [apple_proxy.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr) | [apple_proxy.yaml](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/apple_proxy.yaml) | 我的节点 |
+| 4 | 国内直连合集（`direct` + `microsoft_cdn` + `domestic` + `ip/domestic`） | [direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list) | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | [direct.yaml](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/direct.yaml) | `DIRECT` |
+| 5 | 海外代理合集（`stream` + `telegram` + `us_brokers` + `microsoft` + `cdn` + `global` 及对应 `ip/`） | [global.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list) | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | [global.yaml](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/global.yaml) | 我的节点 |
 
 <details>
 <summary>Surge [Rule] 配置参考</summary>
@@ -52,6 +52,61 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr, policy=我的节点, tag=Apple Proxy, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr, policy=DIRECT, tag=Direct, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr, policy=我的节点, tag=Global, enabled=true
+```
+
+</details>
+
+<details>
+<summary>Clash / Mihomo 配置参考</summary>
+
+```yaml
+rule-providers:
+  ai:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 43200
+    url: "https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/ai.yaml"
+    path: "./RuleSet/proxy-config/ai.yaml"
+  apple_direct:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 43200
+    url: "https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/apple_direct.yaml"
+    path: "./RuleSet/proxy-config/apple_direct.yaml"
+  apple_proxy:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 43200
+    url: "https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/apple_proxy.yaml"
+    path: "./RuleSet/proxy-config/apple_proxy.yaml"
+  direct:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 43200
+    url: "https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/direct.yaml"
+    path: "./RuleSet/proxy-config/direct.yaml"
+  global:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 43200
+    url: "https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Clash/global.yaml"
+    path: "./RuleSet/proxy-config/global.yaml"
+
+rules:
+  - AND,((NETWORK,UDP),(DST-PORT,123)),DIRECT
+  - RULE-SET,ai,人工智能
+  - RULE-SET,apple_direct,DIRECT
+  - RULE-SET,apple_proxy,我的节点
+  - RULE-SET,direct,DIRECT
+  - RULE-SET,global,我的节点
+  - RULE-SET,lan_ip,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,我的节点
 ```
 
 </details>
