@@ -28,11 +28,11 @@
 
 ```ini
 AND,((PROTOCOL,UDP), (DEST-PORT,123)),DIRECT
-RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list,人工智能,extended-matching
+RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list,人工智能,no-resolve,extended-matching
 RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list,我的节点
-RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list,DIRECT
-RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list,我的节点
+RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list,我的节点,no-resolve,extended-matching
+RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list,DIRECT,no-resolve
+RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list,我的节点,no-resolve,extended-matching
 RULE-SET,LAN,DIRECT
 IP-CIDR,198.18.0.255/32,REJECT-DROP,no-resolve
 GEOIP,CN,DIRECT
