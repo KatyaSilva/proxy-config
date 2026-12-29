@@ -1,4 +1,4 @@
-name: Sync Loon Rules from SukkaW/Surge
+name: Sync Surge & Loon Rules from SukkaW/Surge
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sync-loon-rules
+  group: sync-rules
   cancel-in-progress: false
 
 jobs:
@@ -25,21 +25,21 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run converter unit tests
-        run: node --test Tools/tests/sync-loon-rules.test.mjs
+      - name: Run rule sync unit tests
+        run: node --test Tools/tests/sync-rules.test.mjs
 
-      - name: Sync and convert Sukka rules to Loon .lsr
-        run: node Tools/sync-loon-rules.mjs
+      - name: Sync and merge Sukka rules for Surge & Loon
+        run: node Tools/sync-rules.mjs
 
       - name: Commit and push rule changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A Rules/Loon
+          git add -A Rules/Surge Rules/Loon
           if git diff --cached --quiet; then
             echo "No rule changes detected."
             exit 0
           fi
-          CHANGED=$(git diff --cached --name-only Rules/Loon | wc -l | tr -d ' ')
-          git commit -m "chore(rules): sync Loon rules (${CHANGED} files updated)"
+          CHANGED=$(git diff --cached --name-only Rules/Surge Rules/Loon | wc -l | tr -d ' ')
+          git commit -m "chore(rules): sync Surge & Loon rules (${CHANGED} files updated)"
           git push origin HEAD:main

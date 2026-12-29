@@ -1,7 +1,8 @@
-# Loon Rule Set - Apple China CDN
-# Converted from SukkaW/Surge (https://github.com/SukkaW/Surge)
+# Surge Rule Set - Apple Direct & China CDN
+# Merged from SukkaW/Surge (https://github.com/SukkaW/Surge)
 # Source: https://ruleset.skk.moe/List/domainset/apple_cdn.conf
-# Rules: 159
+# Source: https://ruleset.skk.moe/List/non_ip/apple_cn.conf
+# Rules: 167
 
 DOMAIN-SUFFIX,xp.apple.com
 DOMAIN-SUFFIX,cds.apple.com
@@ -162,3 +163,11 @@ DOMAIN-SUFFIX,www.apple.com.edgekey.net.globalredir.akadns.net
 DOMAIN-SUFFIX,store.apple.com.edgekey.net.globalredir.akadns.net
 DOMAIN-SUFFIX,images.apple.com.edgekey.net.globalredir.akadns.net
 DOMAIN-SUFFIX,gsp4-cn.ls.apple.com.edgekey.net.globalredir.akadns.net
+DOMAIN-SUFFIX,apple.com.cn
+DOMAIN-SUFFIX,cn.apple.com
+DOMAIN-SUFFIX,icloud.com.cn
+DOMAIN-SUFFIX,cn.ls.apple.com
+DOMAIN,api.smoot.apple.cn
+DOMAIN-SUFFIX,cn-ssl.ls.apple.com
+DOMAIN,gs-loc-cn.apple.com
+DOMAIN,appleintelligencefeedback.care.apple.com
