@@ -138,3 +138,47 @@ test('syncLoonRules writes new files, detects unchanged files, and removes stale
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('syncLoonRules converts local Surge rulesets to Loon .lsr without network fetches', async () => {
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'loon-local-test-'));
+  try {
+    const surgeDir = path.join(tmpRoot, 'Rules', 'Surge');
+    const loonDir = path.join(tmpRoot, 'Rules', 'Loon');
+    await fs.mkdir(surgeDir, { recursive: true });
+    await fs.writeFile(
+      path.join(surgeDir, 'us_brokers.list'),
+      '# brokers\nDOMAIN-SUFFIX,ibkr.com\nDOMAIN,ibkr.paxosclients.com\n',
+      'utf8',
+    );
+
+    const targets = [
+      {
+        name: 'us_brokers',
+        title: 'US Brokers',
+        sources: [{ kind: 'ruleset', localPath: 'Rules/Surge/us_brokers.list' }],
+      },
+    ];
+
+    const failFetch = async () => {
+      throw new Error('should not fetch for localPath source');
+    };
+
+    const run = await syncLoonRules({
+      outputDir: loonDir,
+      repoRoot: tmpRoot,
+      targets,
+      fetchImpl: failFetch,
+    });
+
+    assert.equal(run.summary.length, 1);
+    assert.equal(run.summary[0].filename, 'us_brokers.lsr');
+    assert.equal(run.summary[0].ruleCount, 2);
+    assert.equal(run.summary[0].changed, true);
+
+    const content = await fs.readFile(path.join(loonDir, 'us_brokers.lsr'), 'utf8');
+    assert.match(content, /# Source: Rules\/Surge\/us_brokers\.list/);
+    assert.match(content, /DOMAIN-SUFFIX,ibkr\.com\nDOMAIN,ibkr\.paxosclients\.com\n$/);
+  } finally {
+    await fs.rm(tmpRoot, { recursive: true, force: true });
+  }
+});

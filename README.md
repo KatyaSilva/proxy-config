@@ -19,14 +19,15 @@
 | 3 | Apple Intelligence | [apple_intelligence.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_intelligence.lsr) | 人工智能 |
 | 4 | 流媒体（须在 Apple 之前） | [stream.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr) | 流媒体 |
 | 5 | Telegram | [telegram.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/telegram.lsr) | 我的节点 |
-| 6 | Apple 国内 CDN | [apple_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cdn.lsr) | `DIRECT` |
-| 7 | Apple 中国区服务 | [apple_cn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cn.lsr) | `DIRECT` |
-| 8 | Apple 服务 | [apple_services.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_services.lsr) | 我的节点 |
-| 9 | Microsoft 国内 CDN | [microsoft_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft_cdn.lsr) | `DIRECT` |
-| 10 | Microsoft 服务 | [microsoft.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft.lsr) | 我的节点 |
-| 11 | 中国大陆常见服务 | [domestic.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/domestic.lsr) | `DIRECT` |
-| 12 | 海外静态 CDN | [cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/cdn.lsr) | 我的节点 |
-| 13 | 海外常见服务 | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
+| 6 | 美国券商（本地 Surge 规则转换） | [us_brokers.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/us_brokers.lsr) | 美国券商 |
+| 7 | Apple 国内 CDN | [apple_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cdn.lsr) | `DIRECT` |
+| 8 | Apple 中国区服务 | [apple_cn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cn.lsr) | `DIRECT` |
+| 9 | Apple 服务 | [apple_services.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_services.lsr) | 我的节点 |
+| 10 | Microsoft 国内 CDN | [microsoft_cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft_cdn.lsr) | `DIRECT` |
+| 11 | Microsoft 服务 | [microsoft.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/microsoft.lsr) | 我的节点 |
+| 12 | 中国大陆常见服务 | [domestic.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/domestic.lsr) | `DIRECT` |
+| 13 | 海外静态 CDN | [cdn.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/cdn.lsr) | 我的节点 |
+| 14 | 海外常见服务 | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
 
 <details>
 <summary>Loon [Remote Rule] 配置参考</summary>
@@ -40,6 +41,7 @@ https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_
 # 流媒体必须在 Apple 之前，避免 Apple TV+ 的 *.itunes.apple.com 被 apple_cdn 截胡走直连
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/stream.lsr, policy=流媒体, tag=Stream, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/telegram.lsr, policy=我的节点, tag=Telegram, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/us_brokers.lsr, policy=美国券商, tag=US Brokers, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cdn.lsr, policy=DIRECT, tag=Apple CDN, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_cn.lsr, policy=DIRECT, tag=Apple CN, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_services.lsr, policy=我的节点, tag=Apple Services, enabled=true

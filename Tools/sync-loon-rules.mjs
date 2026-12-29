@@ -37,6 +37,11 @@ export const RULE_TARGETS = [
     sources: [{ kind: 'ruleset', path: 'List/non_ip/telegram.conf' }],
   },
   {
+    name: 'us_brokers',
+    title: 'US Brokers & International Brokerages',
+    sources: [{ kind: 'ruleset', localPath: 'Rules/Surge/us_brokers.list' }],
+  },
+  {
     name: 'apple_cdn',
     title: 'Apple China CDN',
     sources: [{ kind: 'domainset', path: 'List/domainset/apple_cdn.conf' }],
@@ -167,10 +172,15 @@ export function buildLoonRuleFile(target, sourcePayloads) {
     throw new Error(`Target "${target.name}" produced 0 rules; aborting to avoid writing empty file.`);
   }
 
+  const hasRemoteSource = target.sources.some((s) => !s.localPath);
   const headerLines = [
     `# Loon Rule Set - ${target.title}`,
-    `# Converted from SukkaW/Surge (https://github.com/SukkaW/Surge)`,
-    ...target.sources.map((s) => `# Source: https://ruleset.skk.moe/${s.path}`),
+    ...(hasRemoteSource
+      ? ['# Converted from SukkaW/Surge (https://github.com/SukkaW/Surge)']
+      : ['# Converted from local Surge ruleset']),
+    ...target.sources.map((s) =>
+      s.localPath ? `# Source: ${s.localPath}` : `# Source: https://ruleset.skk.moe/${s.path}`,
+    ),
     `# Rules: ${mergedRules.length}`,
   ];
 
@@ -217,6 +227,7 @@ export async function fetchUpstreamText(relativePath, fetchImpl = fetch, bases =
  */
 export async function syncLoonRules({
   outputDir = DEFAULT_OUTPUT_DIR,
+  repoRoot = REPO_ROOT,
   targets = RULE_TARGETS,
   fetchImpl = fetch,
   bases = UPSTREAM_BASES,
@@ -229,8 +240,13 @@ export async function syncLoonRules({
   for (const target of targets) {
     const payloads = [];
     for (const source of target.sources) {
-      const { text } = await fetchUpstreamText(source.path, fetchImpl, bases);
-      payloads.push({ source, text });
+      if (source.localPath) {
+        const text = await fs.readFile(path.resolve(repoRoot, source.localPath), 'utf8');
+        payloads.push({ source, text });
+      } else {
+        const { text } = await fetchUpstreamText(source.path, fetchImpl, bases);
+        payloads.push({ source, text });
+      }
     }
 
     const { content, ruleCount, skippedCount } = buildLoonRuleFile(target, payloads);
