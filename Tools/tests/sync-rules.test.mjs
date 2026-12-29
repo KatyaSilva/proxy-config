@@ -139,6 +139,11 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
         name: 'global',
         title: 'Global',
         sources: [
+          {
+            kind: 'ruleset',
+            label: 'inline:essentials',
+            inlineText: 'DOMAIN,captive.apple.com\nPROCESS-NAME,netbiosd\n',
+          },
           { kind: 'ruleset', path: 'List/non_ip/global.conf' },
           { kind: 'ruleset', localPath: 'Rules/Surge/us_brokers.list' },
           { kind: 'ruleset', path: 'List/ip/cdn.conf' },
@@ -183,8 +188,8 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
     assert.equal(fetchCount, 3);
     assert.deepEqual(firstRun.removed.surge, ['stale.list']);
     assert.deepEqual(firstRun.removed.loon, ['stale.lsr']);
-    assert.equal(firstRun.summary.surge[0].ruleCount, 5);
-    assert.equal(firstRun.summary.loon[0].ruleCount, 4);
+    assert.equal(firstRun.summary.surge[0].ruleCount, 7);
+    assert.equal(firstRun.summary.loon[0].ruleCount, 5);
 
     const surgeFiles = (await fs.readdir(surgeDir)).sort();
     const loonFiles = (await fs.readdir(loonDir)).sort();

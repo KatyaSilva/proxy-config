@@ -1,9 +1,14 @@
 # Surge Rule Set - Apple Direct & China CDN
 # Merged from SukkaW/Surge (https://github.com/SukkaW/Surge) and external sources
+# Source: inline:Apple physical/LAN direct essentials
 # Source: https://ruleset.skk.moe/List/domainset/apple_cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/apple_cn.conf
-# Rules: 167
+# Rules: 171
 
+DOMAIN,captive.apple.com
+DOMAIN-SUFFIX,lcdn-locator.apple.com
+DOMAIN-SUFFIX,lcdn-registration.apple.com
+PROCESS-NAME,netbiosd
 DOMAIN-SUFFIX,xp.apple.com
 DOMAIN-SUFFIX,cds.apple.com
 DOMAIN-SUFFIX,cl1.apple.com

@@ -35,6 +35,16 @@ export const RULE_TARGETS = [
     name: 'apple_direct',
     title: 'Apple Direct & China CDN',
     sources: [
+      {
+        kind: 'ruleset',
+        label: 'inline:Apple physical/LAN direct essentials',
+        inlineText: [
+          'DOMAIN,captive.apple.com',
+          'DOMAIN-SUFFIX,lcdn-locator.apple.com',
+          'DOMAIN-SUFFIX,lcdn-registration.apple.com',
+          'PROCESS-NAME,netbiosd',
+        ].join('\n'),
+      },
       { kind: 'domainset', path: 'List/domainset/apple_cdn.conf' },
       { kind: 'ruleset', path: 'List/non_ip/apple_cn.conf' },
     ],
@@ -254,6 +264,7 @@ export function buildRuleFile(target, sourcePayloads, platform = 'loon') {
       ? ['# Merged from SukkaW/Surge (https://github.com/SukkaW/Surge) and external sources']
       : ['# Generated from local Surge ruleset']),
     ...target.sources.map((s) => {
+      if (s.inlineText !== undefined) return `# Source: ${s.label || 'inline'}`;
       if (s.localPath) return `# Source: ${s.localPath}`;
       if (s.url) return `# Source: ${s.url}`;
       return `# Source: https://ruleset.skk.moe/${s.path}`;
@@ -342,6 +353,9 @@ export async function syncRules({
   // 缓存拉取结果，避免同一上游文件在 Surge/Loon 双端重复请求
   const sourceCache = new Map();
   async function loadSource(source) {
+    if (source.inlineText !== undefined) {
+      return source.inlineText;
+    }
     const cacheKey = source.localPath
       ? `local:${source.localPath}`
       : source.url
