@@ -13,23 +13,21 @@
 基于 [SukkaW/Surge](https://github.com/SukkaW/Surge) 每日自动拉取并按最终策略合并（每天北京时间 04:30 通过 GitHub Actions 自动同步更新）：
 - **双端输出**：`Rules/Surge/*.list`（保留 Surge 完整语法）与 `Rules/Loon/*.lsr`（自动过滤 Loon 不支持的 `PROCESS-NAME` 等桌面端规则）。
 - **IP 零 DNS 触发**：已合并配套 `List/ip/` 规则，所有 `IP-CIDR` / `IP-CIDR6` / `IP-ASN` 统一补齐 `no-resolve`，纯 IP 连接直接命中，域名请求不触发额外本地 DNS 解析。
-- **防误伤处理**：`global` 中已自动剔除 `stream.conf` 与国内共用的 `cache.video.iqiyi.com`、`apm-misaka.biliapi.net`，避免爱奇艺与 B 站被误判海外。
+- **防误伤处理**：`ai` 中已剔除 `AI.lsr` 误收的 `developer.amd.com.cn` 并自动去重；`global` 中已剔除 `stream.conf` 与国内共用的 `cache.video.iqiyi.com`、`apm-misaka.biliapi.net`，避免爱奇艺与 B 站被误判海外。
 
 | 顺序 | 用途与合并来源 | Surge 订阅 | Loon 订阅 | 建议策略 |
 | --- | --- | --- | --- | --- |
-| 1 | AI 服务（可莉外部规则） | [AI.lsr](https://hub.kelee.one/rules/loon/AI.lsr) | [AI.lsr](https://hub.kelee.one/rules/loon/AI.lsr) | 人工智能 |
-| 2 | Apple Intelligence + AI IP（`apple_intelligence` + `ip/ai`） | [ai.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list) | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | 人工智能 |
-| 3 | Apple 直连（`apple_cdn` + `apple_cn`） | [apple_direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list) | [apple_direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_direct.lsr) | `DIRECT` |
-| 4 | Apple 代理（`apple_services` + `ip/apple_services`） | [apple_proxy.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list) | [apple_proxy.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr) | 我的节点 |
-| 5 | 国内直连合集（`direct` + `microsoft_cdn` + `domestic` + `ip/domestic`） | [direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list) | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | `DIRECT` |
-| 6 | 海外代理合集（`stream` + `telegram` + `us_brokers` + `microsoft` + `cdn` + `global` 及对应 `ip/`） | [global.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list) | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
+| 1 | AI 合集（可莉 `AI.lsr` + `apple_intelligence` + `ip/ai`） | [ai.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list) | [ai.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr) | 人工智能 |
+| 2 | Apple 直连（`apple_cdn` + `apple_cn`） | [apple_direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list) | [apple_direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_direct.lsr) | `DIRECT` |
+| 3 | Apple 代理（`apple_services` + `ip/apple_services`） | [apple_proxy.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list) | [apple_proxy.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr) | 我的节点 |
+| 4 | 国内直连合集（`direct` + `microsoft_cdn` + `domestic` + `ip/domestic`） | [direct.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/direct.list) | [direct.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr) | `DIRECT` |
+| 5 | 海外代理合集（`stream` + `telegram` + `us_brokers` + `microsoft` + `cdn` + `global` 及对应 `ip/`） | [global.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/global.list) | [global.lsr](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/global.lsr) | 我的节点 |
 
 <details>
 <summary>Surge [Rule] 配置参考</summary>
 
 ```ini
 AND,((PROTOCOL,UDP), (DEST-PORT,123)),DIRECT
-RULE-SET,https://hub.kelee.one/rules/loon/AI.lsr,人工智能,extended-matching
 RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/ai.list,人工智能,extended-matching
 RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_direct.list,DIRECT
 RULE-SET,https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/apple_proxy.list,我的节点
@@ -49,8 +47,7 @@ FINAL,我的节点,dns-failed
 按以下顺序添加到 Loon 的 `[Remote Rule]`（位于局域网 IP / `GEOIP,CN` 之前；其中 `DOMAIN-WILDCARD` 需 Loon 3.5.3 / build 1008+）：
 
 ```ini
-https://hub.kelee.one/rules/loon/AI.lsr, policy=人工智能, tag=AI, enabled=true
-https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr, policy=人工智能, tag=Apple Intelligence & AI IP, enabled=true
+https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/ai.lsr, policy=人工智能, tag=AI, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_direct.lsr, policy=DIRECT, tag=Apple Direct, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/apple_proxy.lsr, policy=我的节点, tag=Apple Proxy, enabled=true
 https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Loon/direct.lsr, policy=DIRECT, tag=Direct, enabled=true

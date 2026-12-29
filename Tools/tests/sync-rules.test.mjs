@@ -37,14 +37,14 @@ test('converts Surge DOMAIN-SET entries to DOMAIN / DOMAIN-SUFFIX for both platf
   }
 });
 
-test('keeps PROCESS-NAME and AND in Surge while filtering them in Loon, and appends no-resolve to IP rules', () => {
+test('keeps PROCESS-NAME in Surge while filtering it in Loon, preserves AND in both, and appends no-resolve to IP rules', () => {
   const input = [
     '# header',
-    'DOMAIN,api.openai.com',
-    'IP-CIDR,185.199.108.0/22',
-    'IP-ASN,44907',
+    'DOMAIN, api.openai.com',
+    'IP-CIDR, 185.199.108.0/22',
+    'IP-ASN, 44907',
     'PROCESS-NAME,com.netflix.mediaclient',
-    'AND,((PROTOCOL,UDP),(DEST-PORT,123))',
+    'AND, ((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
   ].join('\n');
 
   const surge = convertSourceRules(input, 'ruleset', 'surge');
@@ -53,7 +53,7 @@ test('keeps PROCESS-NAME and AND in Surge while filtering them in Loon, and appe
     'IP-CIDR,185.199.108.0/22,no-resolve',
     'IP-ASN,44907,no-resolve',
     'PROCESS-NAME,com.netflix.mediaclient',
-    'AND,((PROTOCOL,UDP),(DEST-PORT,123))',
+    'AND,((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
   ]);
   assert.equal(surge.skipped.length, 0);
 
@@ -62,8 +62,9 @@ test('keeps PROCESS-NAME and AND in Surge while filtering them in Loon, and appe
     'DOMAIN,api.openai.com',
     'IP-CIDR,185.199.108.0/22,no-resolve',
     'IP-ASN,44907,no-resolve',
+    'AND,((DOMAIN-KEYWORD, openaicom-api-), (DOMAIN-SUFFIX, azurefd.net))',
   ]);
-  assert.equal(loon.skipped.length, 2);
+  assert.equal(loon.skipped.length, 1);
 });
 
 test('merges sources, applies excludeRules, deduplicates case-insensitively, and emits deterministic output', () => {
@@ -141,6 +142,7 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
           { kind: 'ruleset', path: 'List/non_ip/global.conf' },
           { kind: 'ruleset', localPath: 'Rules/Surge/us_brokers.list' },
           { kind: 'ruleset', path: 'List/ip/cdn.conf' },
+          { kind: 'ruleset', url: 'https://external.test/AI.lsr' },
         ],
       },
     ];
@@ -148,6 +150,13 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
     let fetchCount = 0;
     const fakeFetch = async (url) => {
       fetchCount += 1;
+      if (url === 'https://external.test/AI.lsr') {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => 'DOMAIN, api.openai.com\nDOMAIN, api.openai.com\n',
+        };
+      }
       if (url.endsWith('global.conf')) {
         return {
           ok: true,
@@ -171,11 +180,11 @@ test('syncRules writes Surge and Loon files, fetches each upstream once, preserv
       bases: ['https://mock.test'],
     });
 
-    assert.equal(fetchCount, 2);
+    assert.equal(fetchCount, 3);
     assert.deepEqual(firstRun.removed.surge, ['stale.list']);
     assert.deepEqual(firstRun.removed.loon, ['stale.lsr']);
-    assert.equal(firstRun.summary.surge[0].ruleCount, 4);
-    assert.equal(firstRun.summary.loon[0].ruleCount, 3);
+    assert.equal(firstRun.summary.surge[0].ruleCount, 5);
+    assert.equal(firstRun.summary.loon[0].ruleCount, 4);
 
     const surgeFiles = (await fs.readdir(surgeDir)).sort();
     const loonFiles = (await fs.readdir(loonDir)).sort();

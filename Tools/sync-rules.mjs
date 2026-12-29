@@ -22,11 +22,14 @@ export const PRESERVED_SURGE_FILES = new Set(['us_brokers.list']);
 export const RULE_TARGETS = [
   {
     name: 'ai',
-    title: 'Apple Intelligence & AI IPs',
+    title: 'AI Services, Apple Intelligence & AI IPs',
     sources: [
+      { kind: 'ruleset', url: 'https://hub.kelee.one/rules/loon/AI.lsr' },
       { kind: 'ruleset', path: 'List/non_ip/apple_intelligence.conf' },
       { kind: 'ruleset', path: 'List/ip/ai.conf' },
     ],
+    // 剔除 AI.lsr 中误收的 AMD 中国开发者站
+    excludeRules: ['DOMAIN,developer.amd.com.cn'],
   },
   {
     name: 'apple_direct',
@@ -109,7 +112,7 @@ const PLATFORM_CONFIG = {
     label: 'Loon',
     extension: '.lsr',
     preservedFiles: new Set(),
-    // Loon .lsr 原生支持的规则类型（过滤掉仅桌面端生效的 PROCESS-NAME 及 Surge 独有语法）
+    // Loon .lsr 原生支持的规则类型（保留 Loon 3.x 支持的 AND，过滤仅桌面端生效的 PROCESS-NAME）
     supportedTypes: new Set([
       'DOMAIN',
       'DOMAIN-SUFFIX',
@@ -121,6 +124,7 @@ const PLATFORM_CONFIG = {
       'IP-CIDR6',
       'IP-ASN',
       'GEOIP',
+      'AND',
     ]),
   },
 };
@@ -243,15 +247,17 @@ export function buildRuleFile(target, sourcePayloads, platform = 'loon') {
     );
   }
 
-  const hasRemoteSource = target.sources.some((s) => !s.localPath);
+  const hasSukkaSource = target.sources.some((s) => Boolean(s.path));
   const headerLines = [
     `# ${config.label} Rule Set - ${target.title}`,
-    ...(hasRemoteSource
-      ? ['# Merged from SukkaW/Surge (https://github.com/SukkaW/Surge)']
+    ...(hasSukkaSource
+      ? ['# Merged from SukkaW/Surge (https://github.com/SukkaW/Surge) and external sources']
       : ['# Generated from local Surge ruleset']),
-    ...target.sources.map((s) =>
-      s.localPath ? `# Source: ${s.localPath}` : `# Source: https://ruleset.skk.moe/${s.path}`,
-    ),
+    ...target.sources.map((s) => {
+      if (s.localPath) return `# Source: ${s.localPath}`;
+      if (s.url) return `# Source: ${s.url}`;
+      return `# Source: https://ruleset.skk.moe/${s.path}`;
+    }),
     ...(target.excludeRules?.length ? [`# Excluded: ${target.excludeRules.join(', ')}`] : []),
     `# Rules: ${mergedRules.length}`,
   ];
@@ -296,6 +302,24 @@ export async function fetchUpstreamText(relativePath, fetchImpl = fetch, bases =
 }
 
 /**
+ * 拉取单个固定外部 URL 文本，校验返回内容非 HTML 错误页
+ */
+export async function fetchDirectUrl(url, fetchImpl = fetch) {
+  const resp = await fetchImpl(url, {
+    headers: { 'User-Agent': 'proxy-config-rule-sync/2.0' },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch ${url} -> HTTP ${resp.status}`);
+  }
+  const text = await resp.text();
+  if (!text.trim() || /^\s*<!doctype\s+html/i.test(text) || /^\s*<html/i.test(text)) {
+    throw new Error(`Failed to fetch ${url} -> unexpected HTML/empty response`);
+  }
+  return { url, text };
+}
+
+/**
  * 同步生成 Surge 与 Loon 双端合并规则文件，并清理陈旧生成文件（保留受保护的本地源文件）
  */
 export async function syncRules({
@@ -318,7 +342,11 @@ export async function syncRules({
   // 缓存拉取结果，避免同一上游文件在 Surge/Loon 双端重复请求
   const sourceCache = new Map();
   async function loadSource(source) {
-    const cacheKey = source.localPath ? `local:${source.localPath}` : `remote:${source.path}`;
+    const cacheKey = source.localPath
+      ? `local:${source.localPath}`
+      : source.url
+        ? `url:${source.url}`
+        : `remote:${source.path}`;
     if (sourceCache.has(cacheKey)) {
       return sourceCache.get(cacheKey);
     }
@@ -326,6 +354,8 @@ export async function syncRules({
     let text;
     if (source.localPath) {
       text = await fs.readFile(path.resolve(repoRoot, source.localPath), 'utf8');
+    } else if (source.url) {
+      ({ text } = await fetchDirectUrl(source.url, fetchImpl));
     } else {
       ({ text } = await fetchUpstreamText(source.path, fetchImpl, bases));
     }
