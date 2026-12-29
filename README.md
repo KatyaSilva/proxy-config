@@ -1,4 +1,12 @@
-# Surge 模块与 Loon 规则
+# Surge 模块与自定义规则
+
+## 自定义规则集（Surge / Loon / Mihomo 通用）
+
+纯域名后缀规则（无 IP 规则，避免落入 `LAN` / `GEOIP,CN` 触发慢速本地 DNS 解析）。
+
+| 用途 | 订阅链接 | 建议策略 |
+| --- | --- | --- |
+| 美国券商（IBKR / 嘉信 / 富达 / 第一证券 / Webull / Robinhood / Moomoo / 老虎等） | [us_brokers.list](https://raw.githubusercontent.com/KatyaSilva/proxy-config/main/Rules/Surge/us_brokers.list) | 我的节点（或专用美区节点组） |
 
 ## Loon 规则订阅（每日自动同步）
 

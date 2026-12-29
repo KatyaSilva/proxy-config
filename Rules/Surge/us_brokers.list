@@ -1,0 +1,91 @@
+# US Brokers & International Brokerages (美国券商规则集)
+# Compatible with Surge [Rule] RULE-SET, Loon [Remote Rule], and Mihomo classical rule-provider.
+# Pure DOMAIN-SUFFIX rules (no IP rules) to avoid local DNS latency before proxy routing.
+
+# Interactive Brokers (盈透证券 / IBKR)
+DOMAIN-SUFFIX,ibkr.com
+DOMAIN-SUFFIX,ibkr.com.au
+DOMAIN-SUFFIX,ibkr.com.cn
+DOMAIN-SUFFIX,ibkr.com.hk
+DOMAIN-SUFFIX,ibkr.com.sg
+DOMAIN-SUFFIX,ibkr.eu
+DOMAIN-SUFFIX,ibkr.ie
+DOMAIN-SUFFIX,ibkram.com
+DOMAIN-SUFFIX,ibkrcampus.com
+DOMAIN-SUFFIX,ibkrguides.com
+DOMAIN-SUFFIX,ibllc.com
+DOMAIN-SUFFIX,clientam.com
+DOMAIN-SUFFIX,clientam.ch
+DOMAIN-SUFFIX,clientam.com.hk
+DOMAIN-SUFFIX,interactiveadvisors.com
+DOMAIN-SUFFIX,portfolioanalyst.com
+DOMAIN-SUFFIX,interactivebrokers.com
+DOMAIN-SUFFIX,interactivebrokers.ca
+DOMAIN-SUFFIX,interactivebrokers.ch
+DOMAIN-SUFFIX,interactivebrokers.co.in
+DOMAIN-SUFFIX,interactivebrokers.co.jp
+DOMAIN-SUFFIX,interactivebrokers.co.uk
+DOMAIN-SUFFIX,interactivebrokers.com.au
+DOMAIN-SUFFIX,interactivebrokers.com.hk
+DOMAIN-SUFFIX,interactivebrokers.com.sg
+DOMAIN-SUFFIX,interactivebrokers.eu
+DOMAIN-SUFFIX,interactivebrokers.hk
+DOMAIN-SUFFIX,interactivebrokers.hu
+DOMAIN-SUFFIX,interactivebrokers.ie
+DOMAIN-SUFFIX,interactivebrokers.lu
+
+# Charles Schwab / thinkorswim (嘉信理财)
+DOMAIN-SUFFIX,schwab.com
+DOMAIN-SUFFIX,schwab.co.uk
+DOMAIN-SUFFIX,schwab.com.hk
+DOMAIN-SUFFIX,schwab.com.sg
+DOMAIN-SUFFIX,schwabcdn.com
+DOMAIN-SUFFIX,schwabinstitutional.com
+DOMAIN-SUFFIX,tdameritrade.com
+DOMAIN-SUFFIX,thinkorswim.com
+
+# Fidelity (富达)
+DOMAIN-SUFFIX,fidelity.com
+DOMAIN-SUFFIX,fidelity.com.hk
+DOMAIN-SUFFIX,fidelitycharitable.org
+DOMAIN-SUFFIX,netbenefits.com
+
+# Vanguard (先锋领航)
+DOMAIN-SUFFIX,vanguard.com
+
+# Firstrade (第一证券)
+DOMAIN-SUFFIX,firstrade.com
+
+# Robinhood
+DOMAIN-SUFFIX,robinhood.com
+DOMAIN-SUFFIX,robinhood.co.uk
+
+# Webull (微牛)
+DOMAIN-SUFFIX,webull.com
+DOMAIN-SUFFIX,webullfinance.com
+DOMAIN-SUFFIX,webullfintech.com
+DOMAIN-SUFFIX,webullglobal.com
+
+# Moomoo / Futu (富途海外)
+DOMAIN-SUFFIX,moomoo.com
+DOMAIN-SUFFIX,futunn.com
+DOMAIN-SUFFIX,futusg.com
+DOMAIN-SUFFIX,futuau.com
+
+# Tiger Brokers / TradeUP (老虎证券海外)
+DOMAIN-SUFFIX,tigerbrokers.com
+DOMAIN-SUFFIX,tigerbrokers.com.sg
+DOMAIN-SUFFIX,tigerbrokers.nz
+DOMAIN-SUFFIX,itiger.com
+DOMAIN-SUFFIX,tradeup.com
+
+# E*TRADE / Merrill Edge / tastytrade / SoFi
+DOMAIN-SUFFIX,etrade.com
+DOMAIN-SUFFIX,etrade.net
+DOMAIN-SUFFIX,merrilledge.com
+DOMAIN-SUFFIX,tastytrade.com
+DOMAIN-SUFFIX,tastyworks.com
+DOMAIN-SUFFIX,sofi.com
+
+# Market Data (行情图表)
+DOMAIN-SUFFIX,tradingview.com
