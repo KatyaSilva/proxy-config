@@ -12,7 +12,7 @@
 # Source: https://ruleset.skk.moe/List/ip/cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/global.conf
 # Excluded: DOMAIN,cache.video.iqiyi.com, DOMAIN,apm-misaka.biliapi.net
-# Rules: 6589
+# Rules: 6590
 
 DOMAIN-SUFFIX,iq.com
 DOMAIN-SUFFIX,kfs.io
@@ -3706,6 +3706,7 @@ DOMAIN,unleash.codeium.com
 DOMAIN,updates2.signal.org
 DOMAIN,use.fortawesome.com
 DOMAIN,userpic.redgifs.com
+DOMAIN,watch.tableplus.com
 DOMAIN,web-assets.waze.com
 DOMAIN,web-sdk.eyefitu.com
 DOMAIN,webobjects2.cdw.com

@@ -4,7 +4,7 @@
 # Source: https://ruleset.skk.moe/List/non_ip/microsoft_cdn.conf
 # Source: https://ruleset.skk.moe/List/non_ip/domestic.conf
 # Source: https://ruleset.skk.moe/List/ip/domestic.conf
-# Rules: 1184
+# Rules: 1189
 
 payload:
   - 'DOMAIN-SUFFIX,lan'
@@ -653,8 +653,10 @@ payload:
   - 'DOMAIN-SUFFIX,hemaos.com'
   - 'DOMAIN-SUFFIX,heytap.com'
   - 'DOMAIN-SUFFIX,huawei.com'
+  - 'DOMAIN-SUFFIX,huazhu.com'
   - 'DOMAIN-SUFFIX,huolala.cn'
   - 'DOMAIN-SUFFIX,hwccpc.com'
+  - 'DOMAIN-SUFFIX,hworld.com'
   - 'DOMAIN-SUFFIX,hwtrip.com'
   - 'DOMAIN,i.dell.com'
   - 'DOMAIN-SUFFIX,ipanda.com'
@@ -1054,6 +1056,7 @@ payload:
   - 'DOMAIN-SUFFIX,guoguo-app.com'
   - 'DOMAIN-SUFFIX,heytapmobi.com'
   - 'DOMAIN-SUFFIX,hihonorcdn.com'
+  - 'DOMAIN-SUFFIX,hypergryph.com'
   - 'DOMAIN-SUFFIX,icourse163.org'
   - 'DOMAIN-SUFFIX,kuaishouzt.com'
   - 'DOMAIN-SUFFIX,leleketang.com'
@@ -1106,6 +1109,7 @@ payload:
   - 'DOMAIN-SUFFIX,xiaoaisound.com'
   - 'DOMAIN-SUFFIX,xiaohongshu.com'
   - 'DOMAIN-SUFFIX,aicoinstorge.com'
+  - 'DOMAIN,api.deepseek.com'
   - 'DOMAIN-SUFFIX,baiducontent.com'
   - 'DOMAIN-SUFFIX,byted-static.com'
   - 'DOMAIN-SUFFIX,cailianpress.com'
@@ -1139,6 +1143,7 @@ payload:
   - 'DOMAIN-SUFFIX,fengkongcloud.com'
   - 'DOMAIN-SUFFIX,huoshanstatic.com'
   - 'DOMAIN-SUFFIX,pphimalayanrt.com'
+  - 'DOMAIN-SUFFIX,servicewechat.com'
   - 'DOMAIN-SUFFIX,tencent-cloud.com'
   - 'DOMAIN-SUFFIX,tencent-cloud.net'
   - 'DOMAIN-SUFFIX,toutiaostatic.com'
